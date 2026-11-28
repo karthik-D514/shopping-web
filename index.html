@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sprinklez Boutique | Handcrafted Kurtas, Co-ords & Maternity Fashion</title>
+  
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            roseboutique: {
+              50: '#FDF7F8',
+              100: '#FBF0F2',
+              200: '#F5DCE2',
+              400: '#D78B9B',
+              500: '#C07080',
+              600: '#A45363',
+              800: '#5A2A34',
+              900: '#2B181D',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="bg-[#FCFBFA] text-neutral-800 antialiased selection:bg-rose-200">
+
+  <!-- Top Announcement Bar -->
+  <div class="bg-[#2B181D] text-white text-[11px] font-medium tracking-wide py-2 px-4 text-center">
+    <div class="container mx-auto flex items-center justify-between">
+      <div class="hidden md:flex items-center gap-4 text-rose-200/80">
+        <span>✨ Handcrafted Jaipuri Ethnic Wear</span>
+        <span>•</span>
+        <span>Cash On Delivery Available</span>
+      </div>
+      <div class="mx-auto md:mx-0 font-semibold tracking-wider flex items-center gap-2">
+        <span>🌸 USE CODE <strong class="text-rose-300">FIRST10</strong> FOR 10% OFF | FREE SHIPPING OVER ₹999</span>
+      </div>
+      <div class="hidden md:flex items-center gap-4 text-rose-200/80">
+        <a href="https://wa.me/919999999999" target="_blank" class="hover:text-white transition-colors flex items-center gap-1">
+          WhatsApp Support 💬
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Navigation Header -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-[#EFE6E8] transition-all">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-20">
+        
+        <!-- Mobile Menu Trigger -->
+        <button class="md:hidden p-2 text-gray-700" onclick="document.getElementById('mobile-nav').classList.toggle('hidden')">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
+        </button>
+
+        <!-- Brand Logo -->
+        <div class="flex items-center">
+          <a href="#" class="text-center group">
+            <span class="font-serif text-2xl sm:text-3xl font-bold tracking-tight text-[#2B181D] group-hover:text-[#C07080] transition-colors">
+              SPRINKLEZ
+            </span>
+            <span class="block text-[9px] uppercase tracking-[0.25em] text-[#C07080] font-semibold -mt-1">
+              Boutique India
+            </span>
+          </a>
+        </div>
+
+        <!-- Desktop Navigation Links -->
+        <nav class="hidden md:flex items-center gap-7 text-xs font-semibold uppercase tracking-wider text-gray-700">
+          <a href="#" onclick="filterCategory('all', null)" class="hover:text-[#C07080] transition-colors">New In</a>
+          <a href="#catalog" onclick="filterCategory('kurtas', null)" class="hover:text-[#C07080] transition-colors">Kurtas & Sets</a>
+          <a href="#catalog" onclick="filterCategory('coords', null)" class="hover:text-[#C07080] transition-colors">Co-ord Sets</a>
+          <a href="#catalog" onclick="filterCategory('maternity', null)" class="hover:text-[#C07080] transition-colors">Maternity Wear</a>
+          <a href="#catalog" onclick="filterCategory('nightwear', null)" class="hover:text-[#C07080] transition-colors">Nightwear</a>
+          <a href="#catalog" onclick="filterCategory('western', null)" class="hover:text-[#C07080] transition-colors">Dresses</a>
+        </nav>
+
+        <!-- Action Icons (Search, Wishlist, Bag) -->
+        <div class="flex items-center gap-3">
+          
+          <!-- Search toggle -->
+          <div class="relative hidden sm:block">
+            <input type="text" id="search-input" oninput="handleSearch(event)" placeholder="Search kurtas, co-ords..." class="w-44 lg:w-56 pl-8 pr-3 py-2 text-xs rounded-full bg-neutral-100 border border-transparent focus:bg-white focus:border-[#C07080] focus:outline-none transition-all">
+            <svg class="w-4 h-4 text-gray-400 absolute left-2.5 top-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+          </div>
+
+          <!-- Wishlist Trigger -->
+          <button onclick="openWishlistDrawer()" class="relative p-2.5 rounded-full hover:bg-rose-50 text-gray-700 transition-colors" title="Wishlist">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"></path></svg>
+            <span id="wishlist-badge" class="hidden">0</span>
+          </button>
+
+          <!-- Shopping Cart Trigger -->
+          <button onclick="openCartDrawer()" class="relative p-2.5 rounded-full bg-rose-50 hover:bg-rose-100 text-[#2B181D] transition-colors" title="Shopping Bag">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"></path></svg>
+            <span id="cart-badge" class="hidden">0</span>
+          </button>
+
+        </div>
+      </div>
+    </div>
+
+    <!-- Mobile Navigation Drawer -->
+    <div id="mobile-nav" class="hidden md:hidden border-t border-gray-100 bg-white px-4 py-4 space-y-3">
+      <div class="relative mb-3">
+        <input type="text" oninput="handleSearch(event)" placeholder="Search pieces..." class="w-full pl-8 pr-3 py-2 text-xs rounded-xl bg-neutral-100 border focus:outline-none">
+        <svg class="w-4 h-4 text-gray-400 absolute left-2.5 top-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+      </div>
+      <div class="grid grid-cols-2 gap-2 text-xs font-semibold text-gray-800">
+        <button onclick="filterCategory('all', null); document.getElementById('mobile-nav').classList.add('hidden')" class="p-2.5 rounded-lg bg-gray-50 text-left">All Collection</button>
+        <button onclick="filterCategory('kurtas', null); document.getElementById('mobile-nav').classList.add('hidden')" class="p-2.5 rounded-lg bg-gray-50 text-left">Kurtas & Sets</button>
+        <button onclick="filterCategory('coords', null); document.getElementById('mobile-nav').classList.add('hidden')" class="p-2.5 rounded-lg bg-gray-50 text-left">Co-ord Sets</button>
+        <button onclick="filterCategory('maternity', null); document.getElementById('mobile-nav').classList.add('hidden')" class="p-2.5 rounded-lg bg-gray-50 text-left">Maternity Wear</button>
+        <button onclick="filterCategory('nightwear', null); document.getElementById('mobile-nav').classList.add('hidden')" class="p-2.5 rounded-lg bg-gray-50 text-left">Nightwear</button>
+        <button onclick="filterCategory('western', null); document.getElementById('mobile-nav').classList.add('hidden')" class="p-2.5 rounded-lg bg-gray-50 text-left">Western & Tops</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero Section with Boutique Lifestyle Banner -->
+  <section class="relative bg-gradient-to-r from-[#2B181D] via-[#43232C] to-[#2B181D] text-white overflow-hidden py-16 sm:py-24">
+    <div class="absolute inset-0 opacity-20 bg-[radial-gradient(#C07080_1px,transparent_1px)] [background-size:16px_16px]"></div>
+    
+    <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row items-center justify-between gap-10">
+      <div class="max-w-xl text-center md:text-left">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-rose-500/20 border border-rose-300/30 text-rose-200 text-xs font-semibold tracking-wider uppercase mb-4">
+          🌸 Festive & Everyday Edit '26
+        </div>
+        <h1 class="font-serif text-4xl sm:text-5xl lg:text-6xl font-normal tracking-tight leading-tight">
+          Effortless Grace in <span class="italic font-normal text-rose-300">Pure Cotton</span>
+        </h1>
+        <p class="mt-4 text-rose-100/80 text-sm sm:text-base leading-relaxed">
+          Discover hand-block printed Anarkalis, breathable linen co-ord sets, and thoughtfully tailored maternity styles designed for modern Indian women.
+        </p>
+        <div class="mt-8 flex flex-wrap items-center justify-center md:justify-start gap-4">
+          <a href="#catalog" class="px-7 py-3.5 rounded-full bg-[#C07080] hover:bg-[#a85969] text-white font-semibold text-xs tracking-wider uppercase shadow-lg shadow-rose-950/40 transition-all">
+            Explore Collection
+          </a>
+          <button onclick="filterCategory('maternity', null)" class="px-7 py-3.5 rounded-full bg-white/10 hover:bg-white/20 text-white font-semibold text-xs tracking-wider uppercase border border-white/20 backdrop-blur-sm transition-all">
+            Maternity & Feeding
+          </button>
+        </div>
+      </div>
+
+      <!-- Hero Visual Grid -->
+      <div class="w-full md:w-auto flex items-center justify-center gap-4">
+        <div class="w-40 sm:w-48 aspect-[3/4] rounded-2xl overflow-hidden shadow-2xl border-2 border-white/10 transform -rotate-3 hover:rotate-0 transition-transform duration-500">
+          <img src="https://images.unsplash.com/photo-1610030469983-98e550d6193c?auto=format&fit=crop&w=600&q=80" alt="Jaipuri Kurta" class="w-full h-full object-cover">
+        </div>
+        <div class="w-44 sm:w-52 aspect-[3/4] rounded-2xl overflow-hidden shadow-2xl border-2 border-white/20 transform rotate-3 hover:rotate-0 transition-transform duration-500 mt-6">
+          <img src="https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=600&q=80" alt="Boutique Co-ord" class="w-full h-full object-cover">
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Circular Stories / Quick Categories Bar -->
+  <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 border-b border-[#EFE6E8]">
+    <div class="flex items-center gap-6 overflow-x-auto pb-2 scrollbar-none">
+      
+      <div onclick="filterCategory('all', null)" class="flex flex-col items-center gap-2 cursor-pointer flex-shrink-0 group">
+        <div class="w-16 h-16 rounded-full p-0.5 bg-gradient-to-tr from-[#C07080] to-rose-300 group-hover:scale-105 transition-transform">
+          <div class="w-full h-full rounded-full bg-white flex items-center justify-center font-bold text-xs text-[#2B181D]">
+            All
+          </div>
+        </div>
+        <span class="text-xs font-medium text-gray-700">All Styles</span>
+      </div>
+
+      <div onclick="filterCategory('kurtas', null)" class="flex flex-col items-center gap-2 cursor-pointer flex-shrink-0 group">
+        <div class="w-16 h-16 rounded-full overflow-hidden p-0.5 bg-gradient-to-tr from-[#C07080] to-rose-300 group-hover:scale-105 transition-transform">
+          <img src="https://images.unsplash.com/photo-1617627143750-d86bc21e42bb?auto=format&fit=crop&w=200&q=80" class="w-full h-full object-cover rounded-full">
+        </div>
+        <span class="text-xs font-medium text-gray-700">Kurtas & Sets</span>
+      </div>
+
+      <div onclick="filterCategory('coords', null)" class="flex flex-col items-center gap-2 cursor-pointer flex-shrink-0 group">
+        <div class="w-16 h-16 rounded-full overflow-hidden p-0.5 bg-gradient-to-tr from-[#C07080] to-rose-300 group-hover:scale-105 transition-transform">
+          <img src="https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=200&q=80" class="w-full h-full object-cover rounded-full">
+        </div>
+        <span class="text-xs font-medium text-gray-700">Co-ord Sets</span>
+      </div>
+
+      <div onclick="filterCategory('maternity', null)" class="flex flex-col items-center gap-2 cursor-pointer flex-shrink-0 group">
+        <div class="w-16 h-16 rounded-full overflow-hidden p-0.5 bg-gradient-to-tr from-[#C07080] to-rose-300 group-hover:scale-105 transition-transform">
+          <img src="https://images.unsplash.com/photo-1594633312681-425c7b97ccd1?auto=format&fit=crop&w=200&q=80" class="w-full h-full object-cover rounded-full">
+        </div>
+        <span class="text-xs font-medium text-gray-700">Maternity</span>
+      </div>
+
+      <div onclick="filterCategory('nightwear', null)" class="flex flex-col items-center gap-2 cursor-pointer flex-shrink-0 group">
+        <div class="w-16 h-16 rounded-full overflow-hidden p-0.5 bg-gradient-to-tr from-[#C07080] to-rose-300 group-hover:scale-105 transition-transform">
+          <img src="https://images.unsplash.com/photo-1584273143981-41c073dfe8f8?auto=format&fit=crop&w=200&q=80" class="w-full h-full object-cover rounded-full">
+        </div>
+        <span class="text-xs font-medium text-gray-700">Nightwear</span>
+      </div>
+
+      <div onclick="filterCategory('western', null)" class="flex flex-col items-center gap-2 cursor-pointer flex-shrink-0 group">
+        <div class="w-16 h-16 rounded-full overflow-hidden p-0.5 bg-gradient-to-tr from-[#C07080] to-rose-300 group-hover:scale-105 transition-transform">
+          <img src="https://images.unsplash.com/photo-1496747611176-843222e1e57c?auto=format&fit=crop&w=200&q=80" class="w-full h-full object-cover rounded-full">
+        </div>
+        <span class="text-xs font-medium text-gray-700">Dresses</span>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- Products Catalog Section -->
+  <section id="catalog" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+    
+    <!-- Header with Filters & Sorting -->
+    <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
+      <div>
+        <h2 class="font-serif text-3xl font-bold text-[#2B181D]">Boutique Catalog</h2>
+        <p class="text-xs text-gray-500 mt-1">Carefully curated silhouettes designed for comfort, breathability, and timeless grace</p>
+      </div>
+
+      <!-- Filter pills & Sort -->
+      <div class="flex flex-wrap items-center gap-3">
+        <div class="flex items-center gap-1.5 overflow-x-auto pb-1 max-w-full">
+          <button onclick="filterCategory('all', this)" class="cat-pill px-4 py-2 rounded-full text-xs font-semibold text-white bg-[#2B181D] shadow-md transition-all whitespace-nowrap">All</button>
+          <button onclick="filterCategory('kurtas', this)" class="cat-pill px-4 py-2 rounded-full text-xs font-semibold text-gray-600 bg-gray-100 hover:bg-rose-50 hover:text-[#C07080] transition-all whitespace-nowrap">Kurtas</button>
+          <button onclick="filterCategory('coords', this)" class="cat-pill px-4 py-2 rounded-full text-xs font-semibold text-gray-600 bg-gray-100 hover:bg-rose-50 hover:text-[#C07080] transition-all whitespace-nowrap">Co-ords</button>
+          <button onclick="filterCategory('maternity', this)" class="cat-pill px-4 py-2 rounded-full text-xs font-semibold text-gray-600 bg-gray-100 hover:bg-rose-50 hover:text-[#C07080] transition-all whitespace-nowrap">Maternity</button>
+          <button onclick="filterCategory('nightwear', this)" class="cat-pill px-4 py-2 rounded-full text-xs font-semibold text-gray-600 bg-gray-100 hover:bg-rose-50 hover:text-[#C07080] transition-all whitespace-nowrap">Nightwear</button>
+        </div>
+
+        <select onchange="handleSort(event)" class="px-3.5 py-2 text-xs font-semibold text-gray-700 bg-white border border-gray-200 rounded-full focus:outline-none focus:border-[#C07080] cursor-pointer">
+          <option value="featured">Sort by: Featured</option>
+          <option value="price-low">Price: Low to High</option>
+          <option value="price-high">Price: High to Low</option>
+          <option value="rating">Customer Rating</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Product Grid -->
+    <div id="products-grid" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6">
+      <!-- Populated via app.js -->
+    </div>
+  </section>
+
+  <!-- Luxury Brand Trust Badges -->
+  <section class="bg-[#FBF4F5] border-y border-[#EFE6E8] py-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-6 text-center">
+        
+        <div class="flex flex-col items-center">
+          <div class="w-12 h-12 rounded-full bg-white shadow-sm flex items-center justify-center text-[#C07080] mb-3">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4"></path></svg>
+          </div>
+          <h4 class="font-semibold text-sm text-[#2B181D]">Free Shipping</h4>
+          <p class="text-xs text-gray-500 mt-0.5">On all prepaid orders above ₹999</p>
+        </div>
+
+        <div class="flex flex-col items-center">
+          <div class="w-12 h-12 rounded-full bg-white shadow-sm flex items-center justify-center text-[#C07080] mb-3">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
+          </div>
+          <h4 class="font-semibold text-sm text-[#2B181D]">7-Day Easy Exchange</h4>
+          <p class="text-xs text-gray-500 mt-0.5">Hassle-free size & fit exchanges</p>
+        </div>
+
+        <div class="flex flex-col items-center">
+          <div class="w-12 h-12 rounded-full bg-white shadow-sm flex items-center justify-center text-[#C07080] mb-3">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path></svg>
+          </div>
+          <h4 class="font-semibold text-sm text-[#2B181D]">100% Pure Fabrics</h4>
+          <p class="text-xs text-gray-500 mt-0.5">Handpicked cottons & soft rayons</p>
+        </div>
+
+        <div class="flex flex-col items-center">
+          <div class="w-12 h-12 rounded-full bg-white shadow-sm flex items-center justify-center text-[#C07080] mb-3">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"></path></svg>
+          </div>
+          <h4 class="font-semibold text-sm text-[#2B181D]">WhatsApp Stylist</h4>
+          <p class="text-xs text-gray-500 mt-0.5">Direct fit & styling consultations</p>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- Quick View Modal -->
+  <div id="quickview-modal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4">
+    <div class="fixed inset-0 bg-black/60 backdrop-blur-sm" onclick="closeQuickView()"></div>
+    <div class="relative bg-white rounded-3xl max-w-4xl w-full max-h-[90vh] overflow-y-auto shadow-2xl z-10">
+      <button onclick="closeQuickView()" class="absolute top-4 right-4 z-20 w-9 h-9 rounded-full bg-gray-100 hover:bg-gray-200 text-gray-600 flex items-center justify-center font-bold">✕</button>
+      <div id="quickview-content"></div>
+    </div>
+  </div>
+
+  <!-- Size Chart Modal -->
+  <div id="sizeguide-modal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4">
+    <div class="fixed inset-0 bg-black/60 backdrop-blur-sm" onclick="closeSizeGuide()"></div>
+    <div class="relative bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl z-10">
+      <button onclick="closeSizeGuide()" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-gray-100 text-gray-600 flex items-center justify-center">✕</button>
+      <h3 class="font-serif text-xl font-bold text-[#2B181D] mb-1">Standard Indian Size Chart</h3>
+      <p class="text-xs text-gray-500 mb-4">All garment measurements are listed in inches (Garment ready measurements)</p>
+      
+      <div class="overflow-x-auto">
+        <table class="w-full text-xs text-left border-collapse">
+          <thead>
+            <tr class="bg-rose-50 text-[#2B181D]">
+              <th class="p-2.5 font-bold border-b">Size</th>
+              <th class="p-2.5 font-bold border-b">Bust (Inches)</th>
+              <th class="p-2.5 font-bold border-b">Waist (Inches)</th>
+              <th class="p-2.5 font-bold border-b">Hip (Inches)</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-gray-100">
+            <tr><td class="p-2.5 font-semibold">XS</td><td class="p-2.5">34"</td><td class="p-2.5">30"</td><td class="p-2.5">38"</td></tr>
+            <tr><td class="p-2.5 font-semibold">S</td><td class="p-2.5">36"</td><td class="p-2.5">32"</td><td class="p-2.5">40"</td></tr>
+            <tr><td class="p-2.5 font-semibold">M</td><td class="p-2.5">38"</td><td class="p-2.5">34"</td><td class="p-2.5">42"</td></tr>
+            <tr><td class="p-2.5 font-semibold">L</td><td class="p-2.5">40"</td><td class="p-2.5">36"</td><td class="p-2.5">44"</td></tr>
+            <tr><td class="p-2.5 font-semibold">XL</td><td class="p-2.5">42"</td><td class="p-2.5">38"</td><td class="p-2.5">46"</td></tr>
+            <tr><td class="p-2.5 font-semibold">XXL</td><td class="p-2.5">44"</td><td class="p-2.5">40"</td><td class="p-2.5">48"</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="text-[11px] text-gray-400 mt-4 italic">* For loose relaxed styling or feeding gowns, order your usual standard size.</p>
+    </div>
+  </div>
+
+  <!-- Shopping Bag Drawer (Slide-Over) -->
+  <div id="cart-drawer" class="fixed inset-0 z-50 hidden">
+    <div class="fixed inset-0 bg-black/50 backdrop-blur-sm" onclick="closeCartDrawer()"></div>
+    <div class="fixed inset-y-0 right-0 max-w-md w-full bg-white shadow-2xl flex flex-col z-10">
+      
+      <!-- Drawer Header -->
+      <div class="p-5 border-b border-[#EFE6E8] flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <h3 class="font-serif text-lg font-bold text-[#2B181D]">Shopping Bag</h3>
+          <span class="text-xs text-gray-500">• Sprinklez Boutique</span>
+        </div>
+        <button onclick="closeCartDrawer()" class="text-gray-400 hover:text-gray-700 p-1">✕</button>
+      </div>
+
+      <!-- Free Shipping Goal Meter -->
+      <div class="px-5 py-3 bg-[#FBF4F5] border-b border-[#EFE6E8]">
+        <div class="flex justify-between text-xs text-[#2B181D] font-medium mb-1.5" id="free-shipping-text">
+          Shop for ₹999 to unlock Free Shipping
+        </div>
+        <div class="w-full bg-rose-200/50 h-2 rounded-full overflow-hidden">
+          <div id="free-shipping-progress" class="bg-[#C07080] h-full rounded-full transition-all duration-300" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <!-- Cart Item List -->
+      <div id="cart-items-container" class="flex-1 overflow-y-auto p-5 space-y-3">
+        <!-- Rendered by app.js -->
+      </div>
+
+      <!-- Coupon Code Box -->
+      <div class="px-5 py-3 border-t border-[#EFE6E8] bg-gray-50/70">
+        <div class="flex gap-2">
+          <input type="text" id="coupon-input" placeholder="Coupon Code (e.g. FIRST10)" class="flex-1 px-3 py-2 text-xs rounded-xl border border-gray-200 uppercase focus:outline-none focus:border-[#C07080]">
+          <button onclick="applyCoupon()" class="px-4 py-2 text-xs font-semibold rounded-xl bg-[#2B181D] text-white hover:bg-black">Apply</button>
+        </div>
+        <div id="coupon-feedback"></div>
+      </div>
+
+      <!-- Drawer Footer Totals & Checkout -->
+      <div class="p-5 border-t border-[#EFE6E8] bg-white space-y-2 text-xs">
+        <div class="flex justify-between text-gray-600"><span>Subtotal:</span><span id="cart-subtotal" class="font-medium text-gray-900">₹0</span></div>
+        <div class="flex justify-between text-gray-600"><span>Coupon Discount:</span><span id="cart-discount" class="font-medium text-emerald-700">₹0</span></div>
+        <div class="flex justify-between text-gray-600"><span>Shipping:</span><span id="cart-shipping" class="font-medium text-gray-900">FREE</span></div>
+        
+        <div class="flex justify-between text-base font-bold text-[#2B181D] pt-2 border-t border-gray-100">
+          <span>Estimated Total:</span>
+          <span id="cart-total">₹0</span>
+        </div>
+
+        <button onclick="openCheckoutModal()" class="w-full mt-3 py-3.5 rounded-xl bg-[#2B181D] hover:bg-[#43232C] text-white font-semibold text-xs tracking-wider uppercase shadow-lg shadow-rose-950/20 transition-all flex items-center justify-center gap-2">
+          Proceed to Checkout
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Wishlist Drawer -->
+  <div id="wishlist-drawer" class="fixed inset-0 z-50 hidden">
+    <div class="fixed inset-0 bg-black/50 backdrop-blur-sm" onclick="closeWishlistDrawer()"></div>
+    <div class="fixed inset-y-0 right-0 max-w-md w-full bg-white shadow-2xl flex flex-col z-10">
+      <div class="p-5 border-b border-[#EFE6E8] flex items-center justify-between">
+        <h3 class="font-serif text-lg font-bold text-[#2B181D]">Saved Wishlist ❤️</h3>
+        <button onclick="closeWishlistDrawer()" class="text-gray-400 p-1">✕</button>
+      </div>
+      <div id="wishlist-items-container" class="flex-1 overflow-y-auto p-5 space-y-3"></div>
+    </div>
+  </div>
+
+  <!-- Checkout Modal (Customer Info + Blank Payment Placeholder) -->
+  <div id="checkout-modal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4">
+    <div class="fixed inset-0 bg-black/60 backdrop-blur-sm" onclick="closeCheckoutModal()"></div>
+    <div class="relative bg-white rounded-3xl max-w-2xl w-full max-h-[92vh] overflow-y-auto p-6 sm:p-8 shadow-2xl z-10">
+      <button onclick="closeCheckoutModal()" class="absolute top-5 right-5 w-8 h-8 rounded-full bg-gray-100 text-gray-600 flex items-center justify-center">✕</button>
+      
+      <div class="flex items-center gap-2 mb-1">
+        <span class="font-serif text-2xl font-bold text-[#2B181D]">Checkout</span>
+        <span class="text-xs bg-rose-100 text-rose-800 px-2 py-0.5 rounded font-semibold">Test / Prototype Mode</span>
+      </div>
+      <p class="text-xs text-gray-500 mb-6">Complete customer and delivery details below to simulate order placement</p>
+
+      <div id="checkout-summary" class="mb-6"></div>
+
+      <form onsubmit="handlePlaceOrder(event)" class="space-y-4">
+        
+        <div>
+          <label class="block text-xs font-semibold text-gray-700 mb-1">Full Name *</label>
+          <input type="text" id="cust-name" required placeholder="e.g. Ananya Sharma" class="w-full px-3.5 py-2.5 text-xs rounded-xl border border-gray-200 focus:outline-none focus:border-[#C07080]">
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-semibold text-gray-700 mb-1">Mobile Number (for WhatsApp Updates) *</label>
+            <input type="tel" id="cust-phone" required pattern="[0-9]{10}" placeholder="10-digit mobile number" class="w-full px-3.5 py-2.5 text-xs rounded-xl border border-gray-200 focus:outline-none focus:border-[#C07080]">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-gray-700 mb-1">Email Address</label>
+            <input type="email" id="cust-email" placeholder="ananya@example.com" class="w-full px-3.5 py-2.5 text-xs rounded-xl border border-gray-200 focus:outline-none focus:border-[#C07080]">
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-gray-700 mb-1">Complete Delivery Address *</label>
+          <textarea id="cust-address" required rows="2" placeholder="Flat / House No, Apartment / Society, Street" class="w-full px-3.5 py-2 text-xs rounded-xl border border-gray-200 focus:outline-none focus:border-[#C07080]"></textarea>
+        </div>
+
+        <div class="grid grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-semibold text-gray-700 mb-1">PIN Code *</label>
+            <input type="text" id="cust-pincode" required pattern="[0-9]{6}" placeholder="e.g. 560001" class="w-full px-3.5 py-2.5 text-xs rounded-xl border border-gray-200 focus:outline-none focus:border-[#C07080]">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-gray-700 mb-1">City & State *</label>
+            <input type="text" id="cust-city" required placeholder="e.g. Bangalore, Karnataka" class="w-full px-3.5 py-2.5 text-xs rounded-xl border border-gray-200 focus:outline-none focus:border-[#C07080]">
+          </div>
+        </div>
+
+        <!-- Payment Gateway Placeholder (Blank per user instruction) -->
+        <div class="pt-4 border-t border-gray-200">
+          <label class="block text-xs font-bold text-gray-800 uppercase tracking-wider mb-2">Payment Method</label>
+          
+          <div class="p-4 rounded-2xl bg-amber-50/60 border-2 border-dashed border-amber-300 text-amber-900 text-xs space-y-2">
+            <div class="flex items-center gap-2 font-semibold">
+              <span class="w-2.5 h-2.5 rounded-full bg-amber-500 animate-ping"></span>
+              <span>Payment Gateway Slot (Blank for Now)</span>
+            </div>
+            <p class="text-amber-800 leading-relaxed">
+              As configured, the live payment gateway is kept blank in this prototype. You can easily connect <strong>Razorpay</strong>, <strong>Cashfree</strong>, <strong>PhonePe</strong>, or <strong>Stripe</strong> whenever ready.
+            </p>
+            <div class="flex items-center gap-2 pt-1 text-[11px] text-amber-700">
+              <span class="px-2 py-0.5 rounded bg-amber-200/60 font-mono">UPI / GPay</span>
+              <span class="px-2 py-0.5 rounded bg-amber-200/60 font-mono">Credit/Debit Cards</span>
+              <span class="px-2 py-0.5 rounded bg-amber-200/60 font-mono">Cash on Delivery</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Submit Button -->
+        <div class="pt-4">
+          <button type="submit" class="w-full py-4 rounded-xl bg-[#2B181D] hover:bg-[#43232C] text-white font-semibold text-xs tracking-wider uppercase shadow-xl transition-all">
+            Confirm & Place Order (Test Prototype)
+          </button>
+        </div>
+
+      </form>
+    </div>
+  </div>
+
+  <!-- Order Success Modal -->
+  <div id="order-success-modal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4">
+    <div class="fixed inset-0 bg-black/60 backdrop-blur-sm"></div>
+    <div class="relative bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl z-10">
+      <div id="order-success-details"></div>
+    </div>
+  </div>
+
+  <!-- Floating WhatsApp Chat Button -->
+  <a href="https://wa.me/919999999999?text=Hi%20Sprinklez%20Boutique,%20I%20need%20help%20choosing%20a%20dress" target="_blank" class="whatsapp-btn fixed bottom-6 right-6 z-40 bg-[#25D366] text-white p-3.5 rounded-full shadow-2xl hover:scale-105 transition-transform flex items-center gap-2 group">
+    <svg class="w-6 h-6 fill-current" viewBox="0 0 24 24">
+      <path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.711 2.598 2.664-.699c.971.53 1.838.814 2.802.814 3.181 0 5.768-2.586 5.768-5.766 0-3.18-2.587-5.766-5.774-5.766zm8.106 5.766c0 4.453-3.627 8.08-8.106 8.08-1.398 0-2.735-.363-3.916-1.026l-4.115 1.079 1.1-4.015c-.751-1.246-1.169-2.686-1.169-4.118 0-4.454 3.627-8.08 8.106-8.08 4.479 0 8.1 3.626 8.1 8.08z"/>
+    </svg>
+    <span class="hidden sm:inline text-xs font-bold tracking-wide pr-1">Chat with Stylist</span>
+  </a>
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container"></div>
+
+  <!-- Comprehensive Boutique Footer -->
+  <footer class="bg-[#2B181D] text-white pt-16 pb-12 border-t border-rose-950">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="grid grid-cols-1 md:grid-cols-4 gap-10">
+        
+        <!-- About Column -->
+        <div class="space-y-4">
+          <span class="font-serif text-2xl font-bold tracking-tight text-white">SPRINKLEZ</span>
+          <p class="text-xs text-rose-200/70 leading-relaxed">
+            Sprinklez Boutique celebrates authentic Indian handcraft, breathable pure cottons, and flattering contemporary silhouettes crafted for daily comfort and celebratory moments.
+          </p>
+          <div class="flex gap-3 text-rose-200/80 text-xs pt-1">
+            <span>Jaipur</span> • <span>Bangalore</span> • <span>Delivering Worldwide</span>
+          </div>
+        </div>
+
+        <!-- Quick Links -->
+        <div>
+          <h4 class="text-xs font-bold uppercase tracking-widest text-rose-300 mb-4">Collections</h4>
+          <ul class="space-y-2 text-xs text-rose-100/70">
+            <li><a href="#catalog" onclick="filterCategory('kurtas', null)" class="hover:text-white transition-colors">Kurtas & Anarkalis</a></li>
+            <li><a href="#catalog" onclick="filterCategory('coords', null)" class="hover:text-white transition-colors">Linen & Cotton Co-ords</a></li>
+            <li><a href="#catalog" onclick="filterCategory('maternity', null)" class="hover:text-white transition-colors">Maternity & Nursing Wear</a></li>
+            <li><a href="#catalog" onclick="filterCategory('nightwear', null)" class="hover:text-white transition-colors">Breathable Night Suits</a></li>
+            <li><a href="#catalog" onclick="filterCategory('western', null)" class="hover:text-white transition-colors">Tiered Summer Dresses</a></li>
+          </ul>
+        </div>
+
+        <!-- Customer Care -->
+        <div>
+          <h4 class="text-xs font-bold uppercase tracking-widest text-rose-300 mb-4">Customer Care</h4>
+          <ul class="space-y-2 text-xs text-rose-100/70">
+            <li><a href="javascript:void(0)" onclick="openSizeGuide()" class="hover:text-white transition-colors">Garment Size Guide</a></li>
+            <li><a href="javascript:void(0)" class="hover:text-white transition-colors">Shipping & Delivery Policy</a></li>
+            <li><a href="javascript:void(0)" class="hover:text-white transition-colors">7-Day Return & Exchange</a></li>
+            <li><a href="javascript:void(0)" class="hover:text-white transition-colors">Track Your Order</a></li>
+            <li><a href="javascript:void(0)" class="hover:text-white transition-colors">Terms of Service</a></li>
+          </ul>
+        </div>
+
+        <!-- Newsletter & Contact -->
+        <div>
+          <h4 class="text-xs font-bold uppercase tracking-widest text-rose-300 mb-4">Boutique Club</h4>
+          <p class="text-xs text-rose-200/70 mb-3">Subscribe to receive secret discount codes and first access to new seasonal edits.</p>
+          <div class="flex gap-2">
+            <input type="email" placeholder="Your email address" class="w-full px-3 py-2 text-xs rounded-xl bg-white/10 text-white placeholder-rose-200/50 border border-white/20 focus:outline-none focus:border-rose-400">
+            <button class="px-4 py-2 rounded-xl bg-[#C07080] hover:bg-[#a85969] text-xs font-bold tracking-wider uppercase transition-colors">Join</button>
+          </div>
+        </div>
+
+      </div>
+
+      <div class="mt-12 pt-8 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between text-xs text-rose-200/60 gap-4">
+        <div>© 2026 Sprinklez Boutique. All rights reserved. Handcrafted with ❤️ in India.</div>
+        <div class="flex items-center gap-4">
+          <span>Privacy Policy</span>
+          <span>Terms & Conditions</span>
+          <span>Security</span>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Application Script -->
+  <script src="app.js"></script>
+</body>
+</html>

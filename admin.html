@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sprinklez Boutique | Admin & Inventory Portal</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="bg-gray-50 text-neutral-800 antialiased min-h-screen flex flex-col">
+
+  <!-- ============================================== -->
+  <!-- 1. ADMIN AUTHENTICATION GATE (Visible if not logged in) -->
+  <!-- ============================================== -->
+  <div id="auth-gate" class="fixed inset-0 z-50 bg-[#2B181D] flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-8 shadow-2xl border border-rose-100 text-center">
+      <div class="w-14 h-14 rounded-full bg-rose-50 text-[#C07080] mx-auto flex items-center justify-center mb-4">
+        <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path></svg>
+      </div>
+      <span class="block text-[10px] uppercase tracking-[0.25em] text-[#C07080] font-bold">Sprinklez Boutique</span>
+      <h2 class="font-serif text-2xl font-bold text-gray-900 mt-1">Store Admin Portal</h2>
+      <p class="text-xs text-gray-500 mt-1.5 mb-6">Enter authorized staff passcode to access catalog and inventory controls.</p>
+
+      <form onsubmit="handleAdminLogin(event)" class="space-y-4 text-left">
+        <div>
+          <label class="block text-xs font-semibold text-gray-700 mb-1">Admin Passcode</label>
+          <input type="password" id="admin-pass-input" required placeholder="Enter passcode" class="w-full px-4 py-3 text-sm rounded-xl border border-gray-200 focus:outline-none focus:border-[#C07080]">
+        </div>
+        <div id="login-error" class="text-xs text-red-600 font-medium hidden"></div>
+
+        <button type="submit" class="w-full py-3.5 rounded-xl bg-[#2B181D] hover:bg-black text-white font-semibold text-xs tracking-wider uppercase shadow-lg transition-all">
+          Unlock Admin Portal
+        </button>
+
+        <div class="pt-3 border-t border-gray-100 text-center">
+          <a href="index.html" class="text-xs text-gray-500 hover:text-gray-800">← Back to Customer Storefront</a>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ============================================== -->
+  <!-- 2. AUTHENTICATED ADMIN DASHBOARD -->
+  <!-- ============================================== -->
+  <div id="admin-dashboard" class="hidden flex-1 flex flex-col">
+    
+    <!-- Admin Header -->
+    <header class="bg-[#2B181D] text-white py-4 px-6 sticky top-0 z-30 shadow-md">
+      <div class="max-w-7xl mx-auto flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <span class="font-serif text-xl font-bold tracking-tight">SPRINKLEZ</span>
+          <span class="text-xs bg-rose-500/30 text-rose-200 px-2.5 py-0.5 rounded-full font-semibold border border-rose-400/20">Store Admin</span>
+        </div>
+        <div class="flex items-center gap-3 text-xs">
+          <a href="index.html" target="_blank" class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-rose-100 flex items-center gap-1.5 transition-colors">
+            <span>View Live Store</span> ↗
+          </a>
+          <button onclick="handleAdminLogout()" class="px-3 py-1.5 rounded-xl bg-rose-800 hover:bg-rose-900 text-white font-semibold transition-colors">
+            Logout
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex-1 w-full space-y-8">
+      
+      <!-- Stats Overview Cards -->
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+        <div class="bg-white rounded-2xl p-5 border border-gray-200 shadow-sm">
+          <div class="text-xs font-semibold uppercase text-gray-400">Total Catalog Items</div>
+          <div class="text-2xl font-bold text-gray-900 mt-1" id="stat-total-items">0</div>
+        </div>
+        <div class="bg-white rounded-2xl p-5 border border-gray-200 shadow-sm">
+          <div class="text-xs font-semibold uppercase text-gray-400">Total Stock Units</div>
+          <div class="text-2xl font-bold text-gray-900 mt-1" id="stat-total-stock">0</div>
+        </div>
+        <div class="bg-white rounded-2xl p-5 border border-gray-200 shadow-sm">
+          <div class="text-xs font-semibold uppercase text-amber-600">Low Stock Alert (&le; 3)</div>
+          <div class="text-2xl font-bold text-amber-600 mt-1" id="stat-low-stock">0</div>
+        </div>
+        <div class="bg-white rounded-2xl p-5 border border-gray-200 shadow-sm">
+          <div class="text-xs font-semibold uppercase text-red-600">Out of Stock Items</div>
+          <div class="text-2xl font-bold text-red-600 mt-1" id="stat-out-stock">0</div>
+        </div>
+      </div>
+
+      <!-- Add New Product Card -->
+      <div class="bg-white rounded-3xl p-6 sm:p-8 border border-gray-200 shadow-sm">
+        <div class="flex items-center justify-between pb-4 border-b border-gray-100 mb-6">
+          <div>
+            <h3 class="font-serif text-xl font-bold text-gray-900 flex items-center gap-2">
+              <span>Add New Item to Catalog</span>
+              <span class="text-xs bg-rose-50 text-[#C07080] font-sans px-2.5 py-0.5 rounded-full font-semibold">Store Manager</span>
+            </h3>
+            <p class="text-xs text-gray-500 mt-0.5">New products are instantly published and visible in the store</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="exportCatalogJson()" class="px-3.5 py-2 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-800 text-xs font-semibold flex items-center gap-1.5 transition-colors">
+              <svg class="w-4 h-4 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+              Download products.json
+            </button>
+            <button onclick="resetDefaultCatalog()" class="px-3 py-2 rounded-xl border border-gray-200 hover:bg-red-50 hover:text-red-600 text-gray-500 text-xs font-semibold transition-colors">
+              Reset Defaults
+            </button>
+          </div>
+        </div>
+
+        <form onsubmit="handleAddNewProduct(event)" class="space-y-4 text-xs">
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div class="md:col-span-2">
+              <label class="block font-semibold text-gray-700 mb-1">Product Title *</label>
+              <input type="text" id="new-prod-name" required placeholder="e.g. Royal Maroon Silk Anarkali Set" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 focus:outline-none focus:border-[#C07080]">
+            </div>
+            <div>
+              <label class="block font-semibold text-gray-700 mb-1">Category *</label>
+              <select id="new-prod-category" required class="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 focus:outline-none focus:border-[#C07080] bg-white">
+                <option value="kurtas">Kurtas & Sets</option>
+                <option value="coords">Co-ord Sets</option>
+                <option value="maternity">Maternity Wear</option>
+                <option value="nightwear">Nightwear & Loungewear</option>
+                <option value="western">Western Tops & Dresses</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-3 gap-4">
+            <div>
+              <label class="block font-semibold text-gray-700 mb-1">Selling Price (₹) *</label>
+              <input type="number" id="new-prod-price" required min="100" placeholder="1499" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 focus:outline-none focus:border-[#C07080]">
+            </div>
+            <div>
+              <label class="block font-semibold text-gray-700 mb-1">Original MRP (₹) *</label>
+              <input type="number" id="new-prod-mrp" required min="100" placeholder="2499" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 focus:outline-none focus:border-[#C07080]">
+            </div>
+            <div>
+              <label class="block font-semibold text-gray-700 mb-1">Stock Units *</label>
+              <input type="number" id="new-prod-stock" required min="1" value="10" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 focus:outline-none focus:border-[#C07080]">
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label class="block font-semibold text-gray-700 mb-1">Fabric & Craft Description *</label>
+              <input type="text" id="new-prod-fabric" required placeholder="e.g. 100% Chanderi Silk with Mulmul Lining" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 focus:outline-none focus:border-[#C07080]">
+            </div>
+            <div>
+              <label class="block font-semibold text-gray-700 mb-1">Badge (Optional)</label>
+              <input type="text" id="new-prod-badge" placeholder="e.g. New In, Festive, Bestseller" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 focus:outline-none focus:border-[#C07080]">
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div class="md:col-span-2">
+              <label class="block font-semibold text-gray-700 mb-1">Product Photo URL (Unsplash or image link) *</label>
+              <input type="url" id="new-prod-img" oninput="previewImage(this.value)" required placeholder="https://images.unsplash.com/..." class="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 focus:outline-none focus:border-[#C07080]">
+            </div>
+            <div>
+              <label class="block font-semibold text-gray-700 mb-1">Sizes (comma-separated)</label>
+              <input type="text" id="new-prod-sizes" value="S, M, L, XL, XXL" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 focus:outline-none focus:border-[#C07080]">
+            </div>
+          </div>
+
+          <div>
+            <label class="block font-semibold text-gray-700 mb-1">Detailed Description</label>
+            <textarea id="new-prod-desc" rows="2" placeholder="Full silhouette description, wash care, etc." class="w-full px-3.5 py-2 rounded-xl border border-gray-200 focus:outline-none focus:border-[#C07080]"></textarea>
+          </div>
+
+          <button type="submit" class="w-full py-3.5 rounded-xl bg-[#2B181D] hover:bg-black text-white font-semibold text-xs tracking-wider uppercase shadow-md transition-all">
+            + Publish New Product to Storefront
+          </button>
+        </form>
+      </div>
+
+      <!-- Current Stock & Live Inventory Table -->
+      <div class="bg-white rounded-3xl p-6 sm:p-8 border border-gray-200 shadow-sm">
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="font-serif text-xl font-bold text-gray-900">Live Inventory & Stock Levels</h3>
+          <input type="text" id="table-search" oninput="filterAdminTable(this.value)" placeholder="Filter inventory..." class="px-3.5 py-1.5 text-xs rounded-xl border border-gray-200 focus:outline-none focus:border-[#C07080]">
+        </div>
+
+        <div class="border border-gray-200 rounded-2xl overflow-hidden">
+          <table class="w-full text-xs text-left">
+            <thead class="bg-gray-50 text-gray-700 border-b border-gray-200">
+              <tr>
+                <th class="p-3.5">Product</th>
+                <th class="p-3.5">Category</th>
+                <th class="p-3.5">Price</th>
+                <th class="p-3.5">Stock Quantity</th>
+                <th class="p-3.5 text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="inventory-table-body" class="divide-y divide-gray-100">
+              <!-- Rendered via JavaScript -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </main>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container"></div>
+
+  <script>
+    // Configurable Admin Passcode
+    const ADMIN_PASSCODE = 'admin@sprinklez2026';
+
+    const DEFAULT_PRODUCTS = [
+      {
+        id: 'spk-01',
+        name: 'Gulabi Hand-Block Printed Anarkali Kurta Set',
+        category: 'kurtas',
+        categoryLabel: 'Kurtas & Sets',
+        price: 1899,
+        mrp: 2999,
+        rating: 4.8,
+        reviewsCount: 142,
+        badge: 'Bestseller',
+        fabric: 'Pure Jaipur Cotton (100% Breathable)',
+        description: 'Graceful calf-length Anarkali silhouette featuring authentic Jaipur floral hand-block prints.',
+        sizes: ['XS', 'S', 'M', 'L', 'XL', 'XXL'],
+        images: ['https://images.unsplash.com/photo-1610030469983-98e550d6193c?auto=format&fit=crop&w=800&q=80'],
+        inStock: true,
+        stockLeft: 4
+      },
+      {
+        id: 'spk-02',
+        name: 'Pistachio Mint Floral Linen Co-ord Set',
+        category: 'coords',
+        categoryLabel: 'Co-ord Sets',
+        price: 1499,
+        mrp: 2499,
+        rating: 4.9,
+        reviewsCount: 89,
+        badge: 'Trending',
+        fabric: 'Soft Cotton-Linen Blend',
+        description: 'Chic resort-wear co-ord set featuring a relaxed collared button-down tunic shirt.',
+        sizes: ['S', 'M', 'L', 'XL'],
+        images: ['https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=800&q=80'],
+        inStock: true,
+        stockLeft: 6
+      },
+      {
+        id: 'spk-03',
+        name: 'Lilac Whisper Maternity & Nursing Feeding Dress',
+        category: 'maternity',
+        categoryLabel: 'Maternity Wear',
+        price: 1649,
+        mrp: 2799,
+        rating: 4.9,
+        reviewsCount: 112,
+        badge: 'Maternity Favorite',
+        fabric: 'Ultra-Soft Hypoallergenic Rayon',
+        description: 'Specially engineered for expectant and nursing mothers with concealed bilateral zips.',
+        sizes: ['M', 'L', 'XL', 'XXL', '3XL'],
+        images: ['https://images.unsplash.com/photo-1594633312681-425c7b97ccd1?auto=format&fit=crop&w=800&q=80'],
+        inStock: true,
+        stockLeft: 3
+      },
+      {
+        id: 'spk-04',
+        name: 'Noor Indigo Handcrafted A-Line Daily Kurta',
+        category: 'kurtas',
+        categoryLabel: 'Kurtas & Sets',
+        price: 899,
+        mrp: 1499,
+        rating: 4.7,
+        reviewsCount: 230,
+        badge: 'Top Pick',
+        fabric: '100% Slub Cotton',
+        description: 'Timeless Indigo blue everyday kurta featuring a mandarin collar and deep pockets.',
+        sizes: ['XS', 'S', 'M', 'L', 'XL', 'XXL'],
+        images: ['https://images.unsplash.com/photo-1617627143750-d86bc21e42bb?auto=format&fit=crop&w=800&q=80'],
+        inStock: true,
+        stockLeft: 12
+      },
+      {
+        id: 'spk-05',
+        name: 'Blush Rose Botanical Printed Night Suit Set',
+        category: 'nightwear',
+        categoryLabel: 'Nightwear & Loungewear',
+        price: 1199,
+        mrp: 1999,
+        rating: 4.8,
+        reviewsCount: 94,
+        badge: 'Pure Comfort',
+        fabric: 'Premium 100% Cotton Hosiery Knit',
+        description: 'Notch-collar buttoned pyjama set crafted with breathable, combed cotton jersey.',
+        sizes: ['S', 'M', 'L', 'XL'],
+        images: ['https://images.unsplash.com/photo-1584273143981-41c073dfe8f8?auto=format&fit=crop&w=800&q=80'],
+        inStock: true,
+        stockLeft: 8
+      },
+      {
+        id: 'spk-06',
+        name: 'Saffron Rust Embroidered Peplum Co-ord Set',
+        category: 'coords',
+        categoryLabel: 'Co-ord Sets',
+        price: 1799,
+        mrp: 2899,
+        rating: 4.9,
+        reviewsCount: 65,
+        badge: 'Festive Ready',
+        fabric: 'Chanderi Silk-Cotton Blend with Lining',
+        description: 'Indo-western sensation featuring delicate thread embroidery on the yoke.',
+        sizes: ['S', 'M', 'L', 'XL'],
+        images: ['https://images.unsplash.com/photo-1566174053879-31528523f8ae?auto=format&fit=crop&w=800&q=80'],
+        inStock: true,
+        stockLeft: 2
+      },
+      {
+        id: 'spk-07',
+        name: 'Kalamkari Tiered Cotton Midi Sundress',
+        category: 'western',
+        categoryLabel: 'Western Tops & Dresses',
+        price: 1299,
+        mrp: 2199,
+        rating: 4.6,
+        reviewsCount: 78,
+        badge: 'Artisanal',
+        fabric: 'Pure Cambric Cotton',
+        description: 'Easy-breezy tiered summer dress featuring traditional Kalamkari motifs.',
+        sizes: ['XS', 'S', 'M', 'L', 'XL'],
+        images: ['https://images.unsplash.com/photo-1496747611176-843222e1e57c?auto=format&fit=crop&w=800&q=80'],
+        inStock: true,
+        stockLeft: 7
+      },
+      {
+        id: 'spk-08',
+        name: 'Ocean Breeze Floral Kaftan Lounger with Tassels',
+        category: 'maternity',
+        categoryLabel: 'Maternity Wear',
+        price: 999,
+        mrp: 1799,
+        rating: 4.8,
+        reviewsCount: 160,
+        badge: 'Bestseller',
+        fabric: 'Super-Soft Modal Rayon',
+        description: 'Relaxed free-size kaftan dress with drawstring waist cinch and tassel accents.',
+        sizes: ['Free Size (Fits S to 3XL)'],
+        images: ['https://images.unsplash.com/photo-1539109136881-3be0616acf4b?auto=format&fit=crop&w=800&q=80'],
+        inStock: true,
+        stockLeft: 11
+      }
+    ];
+
+    let PRODUCTS = JSON.parse(localStorage.getItem('sprinklez_products') || JSON.stringify(DEFAULT_PRODUCTS));
+
+    function checkAuth() {
+      const isAuth = sessionStorage.getItem('sprinklez_admin_auth') === 'true';
+      if (isAuth) {
+        document.getElementById('auth-gate').classList.add('hidden');
+        document.getElementById('admin-dashboard').classList.remove('hidden');
+        renderDashboard();
+      } else {
+        document.getElementById('auth-gate').classList.remove('hidden');
+        document.getElementById('admin-dashboard').classList.add('hidden');
+      }
+    }
+
+    function handleAdminLogin(e) {
+      e.preventDefault();
+      const input = document.getElementById('admin-pass-input').value;
+      const errorEl = document.getElementById('login-error');
+      if (input === ADMIN_PASSCODE) {
+        sessionStorage.setItem('sprinklez_admin_auth', 'true');
+        errorEl.classList.add('hidden');
+        checkAuth();
+      } else {
+        errorEl.textContent = 'Incorrect passcode. Please try again.';
+        errorEl.classList.remove('hidden');
+      }
+    }
+
+    function handleAdminLogout() {
+      sessionStorage.removeItem('sprinklez_admin_auth');
+      checkAuth();
+    }
+
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toast-container');
+      if (!container) return;
+      const toast = document.createElement('div');
+      toast.className = `toast flex items-center gap-3 px-5 py-3.5 rounded-full shadow-xl text-sm font-medium ${
+        type === 'success' ? 'bg-[#2B181D] text-white' : 'bg-red-600 text-white'
+      }`;
+      toast.innerHTML = `<span class="w-2 h-2 rounded-full bg-pink-400"></span><span>${message}</span>`;
+      container.appendChild(toast);
+      setTimeout(() => toast.classList.add('show'), 10);
+      setTimeout(() => {
+        toast.classList.remove('show');
+        setTimeout(() => toast.remove(), 300);
+      }, 2800);
+    }
+
+    function saveCatalog() {
+      localStorage.setItem('sprinklez_products', JSON.stringify(PRODUCTS));
+      renderDashboard();
+    }
+
+    function renderDashboard() {
+      // Update stats
+      document.getElementById('stat-total-items').textContent = PRODUCTS.length;
+      document.getElementById('stat-total-stock').textContent = PRODUCTS.reduce((s, p) => s + (p.stockLeft || 0), 0);
+      document.getElementById('stat-low-stock').textContent = PRODUCTS.filter(p => p.stockLeft > 0 && p.stockLeft <= 3).length;
+      document.getElementById('stat-out-stock').textContent = PRODUCTS.filter(p => p.stockLeft <= 0).length;
+
+      renderInventoryTable(PRODUCTS);
+    }
+
+    function renderInventoryTable(items) {
+      const tbody = document.getElementById('inventory-table-body');
+      if (!tbody) return;
+
+      tbody.innerHTML = items.map(p => `
+        <tr class="hover:bg-gray-50/80 transition-colors">
+          <td class="p-3.5 flex items-center gap-3">
+            <img src="${p.images[0]}" alt="${p.name}" class="w-12 h-14 object-cover rounded-xl border border-gray-200">
+            <div>
+              <div class="font-semibold text-gray-900 line-clamp-1 max-w-[260px]">${p.name}</div>
+              <div class="text-[11px] text-gray-400 font-mono">ID: ${p.id} • Sizes: ${p.sizes.join(', ')}</div>
+            </div>
+          </td>
+          <td class="p-3.5 text-gray-600 capitalize font-medium">${p.category}</td>
+          <td class="p-3.5 font-bold text-gray-900">₹${p.price.toLocaleString('en-IN')}</td>
+          <td class="p-3.5">
+            <div class="flex items-center gap-2">
+              <button onclick="adjustStock('${p.id}', -1)" class="w-7 h-7 rounded-lg bg-gray-100 hover:bg-gray-200 font-bold text-gray-700 text-xs">-</button>
+              <span class="w-8 text-center font-bold ${p.stockLeft <= 3 ? 'text-red-600' : 'text-gray-800'}">${p.stockLeft}</span>
+              <button onclick="adjustStock('${p.id}', 1)" class="w-7 h-7 rounded-lg bg-gray-100 hover:bg-gray-200 font-bold text-gray-700 text-xs">+</button>
+            </div>
+          </td>
+          <td class="p-3.5 text-right">
+            <button onclick="deleteProduct('${p.id}')" class="px-3 py-1.5 text-xs text-red-600 hover:bg-red-50 rounded-lg transition-colors font-semibold">
+              Remove
+            </button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function filterAdminTable(query) {
+      const q = query.toLowerCase().trim();
+      const filtered = PRODUCTS.filter(p => p.name.toLowerCase().includes(q) || p.category.toLowerCase().includes(q));
+      renderInventoryTable(filtered);
+    }
+
+    function adjustStock(productId, delta) {
+      const p = PRODUCTS.find(prod => prod.id === productId);
+      if (!p) return;
+      p.stockLeft = Math.max(0, p.stockLeft + delta);
+      saveCatalog();
+      showToast(`Updated stock for "${p.name.slice(0, 16)}..." to ${p.stockLeft}`);
+    }
+
+    function deleteProduct(productId) {
+      if (!confirm('Are you sure you want to remove this piece from the catalog?')) return;
+      PRODUCTS = PRODUCTS.filter(p => p.id !== productId);
+      saveCatalog();
+      showToast('Product removed from catalog');
+    }
+
+    function handleAddNewProduct(event) {
+      event.preventDefault();
+      const name = document.getElementById('new-prod-name').value;
+      const category = document.getElementById('new-prod-category').value;
+      const price = parseInt(document.getElementById('new-prod-price').value, 10);
+      const mrp = parseInt(document.getElementById('new-prod-mrp').value, 10);
+      const stock = parseInt(document.getElementById('new-prod-stock').value, 10);
+      const fabric = document.getElementById('new-prod-fabric').value;
+      const badge = document.getElementById('new-prod-badge').value;
+      const imgUrl = document.getElementById('new-prod-img').value;
+      const sizesRaw = document.getElementById('new-prod-sizes').value;
+      const desc = document.getElementById('new-prod-desc').value;
+
+      const categoryLabels = {
+        'kurtas': 'Kurtas & Sets',
+        'coords': 'Co-ord Sets',
+        'maternity': 'Maternity Wear',
+        'nightwear': 'Nightwear & Loungewear',
+        'western': 'Western Tops & Dresses'
+      };
+
+      const sizes = sizesRaw.split(',').map(s => s.trim()).filter(Boolean);
+
+      const newProduct = {
+        id: 'spk-' + Math.floor(1000 + Math.random() * 9000),
+        name: name,
+        category: category,
+        categoryLabel: categoryLabels[category] || category,
+        price: price,
+        mrp: mrp || (price * 1.4),
+        rating: 5.0,
+        reviewsCount: 1,
+        badge: badge || 'New In',
+        fabric: fabric,
+        description: desc || `${name} handcrafted with boutique artisanal attention to detail.`,
+        sizes: sizes.length ? sizes : ['S', 'M', 'L', 'XL'],
+        images: [imgUrl],
+        inStock: stock > 0,
+        stockLeft: stock
+      };
+
+      PRODUCTS.unshift(newProduct);
+      saveCatalog();
+      event.target.reset();
+      showToast(`✨ Published "${name}" to store catalog!`);
+    }
+
+    function exportCatalogJson() {
+      const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(PRODUCTS, null, 2));
+      const dlAnchorElem = document.createElement('a');
+      dlAnchorElem.setAttribute("href", dataStr);
+      dlAnchorElem.setAttribute("download", "products.json");
+      dlAnchorElem.click();
+      showToast('Downloaded products.json catalog file');
+    }
+
+    function resetDefaultCatalog() {
+      if (!confirm('Reset all catalog changes and restore original boutique pieces?')) return;
+      PRODUCTS = JSON.parse(JSON.stringify(DEFAULT_PRODUCTS));
+      saveCatalog();
+      showToast('Reset catalog to default boutique items');
+    }
+
+    document.addEventListener('DOMContentLoaded', checkAuth);
+  </script>
+</body>
+</html>

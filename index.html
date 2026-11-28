@@ -33,7 +33,7 @@
 </head>
 <body class="bg-[#FCFBFA] text-neutral-800 antialiased selection:bg-rose-200">
 
-  <!-- Top Announcement Bar (Clean Boutique Bar, Offer Banner Removed) -->
+  <!-- Top Announcement Bar -->
   <div class="bg-[#2B181D] text-white text-[11px] font-medium tracking-wide py-2.5 px-4 text-center border-b border-rose-950/40">
     <div class="container mx-auto flex items-center justify-between">
       <div class="hidden md:flex items-center gap-3 text-rose-200/80">
@@ -84,7 +84,7 @@
           <a href="#catalog" onclick="filterCategory('western', null)" class="hover:text-[#C07080] transition-colors">Dresses</a>
         </nav>
 
-        <!-- Action Icons (Search, Inventory Admin, Wishlist, Bag) -->
+        <!-- Action Icons (Search, Wishlist, Bag) -->
         <div class="flex items-center gap-3">
           
           <!-- Search toggle -->
@@ -92,12 +92,6 @@
             <input type="text" id="search-input" oninput="handleSearch(event)" placeholder="Search kurtas, co-ords..." class="w-44 lg:w-56 pl-8 pr-3 py-2 text-xs rounded-full bg-neutral-100 border border-transparent focus:bg-white focus:border-[#C07080] focus:outline-none transition-all">
             <svg class="w-4 h-4 text-gray-400 absolute left-2.5 top-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
           </div>
-
-          <!-- Inventory & Catalog Management Button -->
-          <button onclick="openInventoryModal()" class="px-3 py-1.5 rounded-full bg-neutral-100 hover:bg-neutral-200 text-[#2B181D] text-xs font-semibold flex items-center gap-1.5 transition-colors" title="Manage Inventory & Add Products">
-            <svg class="w-3.5 h-3.5 text-[#C07080]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path></svg>
-            <span class="hidden lg:inline">Manage Catalog</span>
-          </button>
 
           <!-- Wishlist Trigger -->
           <button onclick="openWishlistDrawer()" class="relative p-2.5 rounded-full hover:bg-rose-50 text-gray-700 transition-colors" title="Wishlist">
@@ -129,10 +123,6 @@
         <button onclick="filterCategory('nightwear', null); document.getElementById('mobile-nav').classList.add('hidden')" class="p-2.5 rounded-lg bg-gray-50 text-left">Nightwear</button>
         <button onclick="filterCategory('western', null); document.getElementById('mobile-nav').classList.add('hidden')" class="p-2.5 rounded-lg bg-gray-50 text-left">Western & Tops</button>
       </div>
-      <button onclick="openInventoryModal(); document.getElementById('mobile-nav').classList.add('hidden')" class="w-full mt-2 py-2.5 rounded-xl bg-[#2B181D] text-white text-xs font-semibold flex items-center justify-center gap-2">
-        <svg class="w-4 h-4 text-rose-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path></svg>
-        Manage Inventory & Add Items
-      </button>
     </div>
   </header>
 
@@ -496,130 +486,6 @@
     </div>
   </div>
 
-  <!-- In-Browser Inventory & Catalog Manager Modal -->
-  <div id="inventory-modal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4">
-    <div class="fixed inset-0 bg-black/60 backdrop-blur-sm" onclick="closeInventoryModal()"></div>
-    <div class="relative bg-white rounded-3xl max-w-4xl w-full max-h-[92vh] overflow-y-auto p-6 sm:p-8 shadow-2xl z-10">
-      <button onclick="closeInventoryModal()" class="absolute top-5 right-5 w-8 h-8 rounded-full bg-gray-100 text-gray-600 flex items-center justify-center">✕</button>
-      
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-5 border-b border-gray-100">
-        <div>
-          <h2 class="font-serif text-2xl font-bold text-[#2B181D] flex items-center gap-2">
-            <span>Inventory & Catalog Manager</span>
-            <span class="text-xs bg-rose-100 text-[#C07080] font-sans px-2.5 py-0.5 rounded-full font-semibold">Live Manager</span>
-          </h2>
-          <p class="text-xs text-gray-500 mt-0.5">Add new dresses, adjust live stock units, or download your catalog JSON</p>
-        </div>
-        <div class="flex items-center gap-2">
-          <button onclick="exportCatalogJson()" class="px-3.5 py-2 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-800 text-xs font-semibold flex items-center gap-1.5 transition-colors">
-            <svg class="w-4 h-4 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
-            Export products.json
-          </button>
-          <button onclick="resetDefaultCatalog()" class="px-3 py-2 rounded-xl border border-gray-200 hover:bg-red-50 hover:text-red-600 text-gray-500 text-xs font-semibold transition-colors">
-            Reset Defaults
-          </button>
-        </div>
-      </div>
-
-      <!-- Add New Product Form Section -->
-      <div class="mt-6 bg-[#FDF7F8] rounded-2xl p-5 border border-rose-100">
-        <h3 class="text-xs font-bold uppercase tracking-wider text-[#2B181D] mb-3 flex items-center gap-1.5">
-          <span class="w-2 h-2 rounded-full bg-[#C07080]"></span>
-          Add New Item to Catalog
-        </h3>
-
-        <form onsubmit="handleAddNewProduct(event)" class="space-y-3.5 text-xs">
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div>
-              <label class="block font-semibold text-gray-700 mb-1">Product Title *</label>
-              <input type="text" id="new-prod-name" required placeholder="e.g. Royal Maroon Silk Anarkali Set" class="w-full px-3 py-2 rounded-xl border border-gray-200 focus:outline-none focus:border-[#C07080]">
-            </div>
-            <div>
-              <label class="block font-semibold text-gray-700 mb-1">Category *</label>
-              <select id="new-prod-category" required class="w-full px-3 py-2 rounded-xl border border-gray-200 focus:outline-none focus:border-[#C07080] bg-white">
-                <option value="kurtas">Kurtas & Sets</option>
-                <option value="coords">Co-ord Sets</option>
-                <option value="maternity">Maternity Wear</option>
-                <option value="nightwear">Nightwear & Loungewear</option>
-                <option value="western">Western Tops & Dresses</option>
-              </select>
-            </div>
-          </div>
-
-          <div class="grid grid-cols-3 gap-3">
-            <div>
-              <label class="block font-semibold text-gray-700 mb-1">Selling Price (₹) *</label>
-              <input type="number" id="new-prod-price" required min="100" placeholder="1499" class="w-full px-3 py-2 rounded-xl border border-gray-200 focus:outline-none focus:border-[#C07080]">
-            </div>
-            <div>
-              <label class="block font-semibold text-gray-700 mb-1">Original MRP (₹) *</label>
-              <input type="number" id="new-prod-mrp" required min="100" placeholder="2499" class="w-full px-3 py-2 rounded-xl border border-gray-200 focus:outline-none focus:border-[#C07080]">
-            </div>
-            <div>
-              <label class="block font-semibold text-gray-700 mb-1">Stock Units *</label>
-              <input type="number" id="new-prod-stock" required min="1" value="10" class="w-full px-3 py-2 rounded-xl border border-gray-200 focus:outline-none focus:border-[#C07080]">
-            </div>
-          </div>
-
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div>
-              <label class="block font-semibold text-gray-700 mb-1">Fabric & Craft Description *</label>
-              <input type="text" id="new-prod-fabric" required placeholder="e.g. 100% Chanderi Silk with Mulmul Lining" class="w-full px-3 py-2 rounded-xl border border-gray-200 focus:outline-none focus:border-[#C07080]">
-            </div>
-            <div>
-              <label class="block font-semibold text-gray-700 mb-1">Badge (Optional)</label>
-              <input type="text" id="new-prod-badge" placeholder="e.g. New In, Festive, Bestseller" class="w-full px-3 py-2 rounded-xl border border-gray-200 focus:outline-none focus:border-[#C07080]">
-            </div>
-          </div>
-
-          <div>
-            <label class="block font-semibold text-gray-700 mb-1">Product Photo URL (Unsplash or image link) *</label>
-            <input type="url" id="new-prod-img" required placeholder="https://images.unsplash.com/..." class="w-full px-3 py-2 rounded-xl border border-gray-200 focus:outline-none focus:border-[#C07080]">
-          </div>
-
-          <div>
-            <label class="block font-semibold text-gray-700 mb-1">Sizes Available (comma-separated)</label>
-            <input type="text" id="new-prod-sizes" value="S, M, L, XL, XXL" class="w-full px-3 py-2 rounded-xl border border-gray-200 focus:outline-none focus:border-[#C07080]">
-          </div>
-
-          <div>
-            <label class="block font-semibold text-gray-700 mb-1">Detailed Description</label>
-            <textarea id="new-prod-desc" rows="2" placeholder="Full silhouette, styling notes, and care instructions..." class="w-full px-3 py-2 rounded-xl border border-gray-200 focus:outline-none focus:border-[#C07080]"></textarea>
-          </div>
-
-          <button type="submit" class="w-full py-3 rounded-xl bg-[#2B181D] hover:bg-black text-white font-semibold shadow-md transition-all">
-            + Publish New Product to Store
-          </button>
-        </form>
-      </div>
-
-      <!-- Current Stock & Inventory Table -->
-      <div class="mt-8">
-        <h3 class="text-xs font-bold uppercase tracking-wider text-gray-800 mb-3 flex items-center justify-between">
-          <span>Current Items & Live Stock Levels</span>
-          <span id="inventory-count-text" class="text-gray-500 font-normal"></span>
-        </h3>
-        <div class="border border-gray-200 rounded-2xl overflow-hidden max-h-72 overflow-y-auto">
-          <table class="w-full text-xs text-left">
-            <thead class="bg-gray-50 text-gray-700 border-b border-gray-200 sticky top-0">
-              <tr>
-                <th class="p-3">Item</th>
-                <th class="p-3">Category</th>
-                <th class="p-3">Price</th>
-                <th class="p-3">Stock Units</th>
-                <th class="p-3 text-right">Actions</th>
-              </tr>
-            </thead>
-            <tbody id="inventory-table-body" class="divide-y divide-gray-100">
-              <!-- Populated by app.js -->
-            </tbody>
-          </table>
-        </div>
-      </div>
-
-    </div>
-  </div>
-
   <!-- Order Success Modal -->
   <div id="order-success-modal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4">
     <div class="fixed inset-0 bg-black/60 backdrop-blur-sm"></div>
@@ -675,7 +541,7 @@
             <li><a href="javascript:void(0)" class="hover:text-white transition-colors">Shipping & Delivery Policy</a></li>
             <li><a href="javascript:void(0)" class="hover:text-white transition-colors">7-Day Return & Exchange</a></li>
             <li><a href="javascript:void(0)" class="hover:text-white transition-colors">Track Your Order</a></li>
-            <li><a href="javascript:void(0)" onclick="openInventoryModal()" class="text-rose-300 hover:text-white font-semibold transition-colors">⚙️ Store Inventory & Catalog</a></li>
+            <li><a href="admin.html" class="text-rose-300/80 hover:text-white transition-colors">Staff Portal</a></li>
           </ul>
         </div>
 
@@ -694,7 +560,7 @@
       <div class="mt-12 pt-8 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between text-xs text-rose-200/60 gap-4">
         <div>© 2026 Sprinklez Boutique. All rights reserved. Handcrafted with ❤️ in India.</div>
         <div class="flex items-center gap-4">
-          <button onclick="openInventoryModal()" class="hover:text-white underline">Store Admin</button>
+          <a href="admin.html" class="hover:text-white text-rose-300/60 underline">Staff Login</a>
           <span>Privacy Policy</span>
           <span>Terms & Conditions</span>
           <span>Razorpay Secured</span>

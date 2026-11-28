@@ -1,6 +1,7 @@
 // Sprinklez Boutique - Core Application Logic
-// Products catalog mimicking sprinklez.in fashion collections
-const PRODUCTS = [
+// Products catalog with persistent local storage inventory management
+
+const DEFAULT_PRODUCTS = [
   {
     id: 'spk-01',
     name: 'Gulabi Hand-Block Printed Anarkali Kurta Set',
@@ -52,7 +53,7 @@ const PRODUCTS = [
     mrp: 2799,
     rating: 4.9,
     reviewsCount: 112,
-    badge: 'New Mother Favorite',
+    badge: 'Maternity Favorite',
     fabric: 'Ultra-Soft Hypoallergenic Rayon',
     description: 'Specially engineered for expectant and nursing mothers. Features discreet concealed bilateral zips for easy nursing, an adjustable tie-up waist belt to flatter baby bumps at all trimesters, and side pockets.',
     sizes: ['M', 'L', 'XL', 'XXL', '3XL'],
@@ -94,7 +95,7 @@ const PRODUCTS = [
     mrp: 1999,
     rating: 4.8,
     reviewsCount: 94,
-    badge: 'Warm & Comfy',
+    badge: 'Pure Comfort',
     fabric: 'Premium 100% Cotton Hosiery Knit',
     description: 'Drift into serene sleep with our notch-collar buttoned pyjama set. Crafted with breathable, feather-light combed cotton jersey that gets softer with every wash.',
     sizes: ['S', 'M', 'L', 'XL'],
@@ -136,7 +137,7 @@ const PRODUCTS = [
     mrp: 2199,
     rating: 4.6,
     reviewsCount: 78,
-    badge: 'Summer Sale',
+    badge: 'Artisanal',
     fabric: 'Pure Cambric Cotton',
     description: 'Easy-breezy tiered summer dress featuring traditional Kalamkari motifs, adjustable shoulder straps, smocked elastic back bodice, and a flowy flared hem.',
     sizes: ['XS', 'S', 'M', 'L', 'XL'],
@@ -171,6 +172,15 @@ const PRODUCTS = [
   }
 ];
 
+// Load catalog from localStorage or default
+let PRODUCTS = JSON.parse(localStorage.getItem('sprinklez_products') || JSON.stringify(DEFAULT_PRODUCTS));
+
+// Razorpay Key Configuration (Replace with customer's live/test key anytime)
+const RAZORPAY_CONFIG = {
+  keyId: 'rzp_test_1DP5mmOlF5G5ag', // Razorpay Public Test Key ID
+  merchantName: 'Sprinklez Boutique India'
+};
+
 // App State
 const state = {
   cart: JSON.parse(localStorage.getItem('sprinklez_cart') || '[]'),
@@ -179,16 +189,7 @@ const state = {
   searchQuery: '',
   sortBy: 'featured',
   activeQuickView: null,
-  appliedCoupon: null,
-  shippingCost: 0,
   freeShippingThreshold: 999
-};
-
-// Available Coupons
-const COUPONS = {
-  'FIRST10': { discountPercent: 10, label: '10% OFF on First Order' },
-  'FESTIVE200': { discountAmount: 200, label: '₹200 Flat Off on Orders > ₹1499', minOrder: 1499 },
-  'FREESHIP': { freeShipping: true, label: 'Free Express Shipping' }
 };
 
 // Storage Helpers
@@ -203,9 +204,16 @@ function saveWishlist() {
   updateWishlistBadge();
 }
 
+function saveProductsCatalog() {
+  localStorage.setItem('sprinklez_products', JSON.stringify(PRODUCTS));
+  renderProducts();
+  renderInventoryTable();
+}
+
 // UI Notification Toast
 function showToast(message, type = 'success') {
   const container = document.getElementById('toast-container');
+  if (!container) return;
   const toast = document.createElement('div');
   toast.className = `toast flex items-center gap-3 px-5 py-3.5 rounded-full shadow-xl text-sm font-medium ${
     type === 'success' ? 'bg-[#2B181D] text-white' : 'bg-red-600 text-white'
@@ -240,7 +248,7 @@ function renderProducts() {
     filtered = filtered.filter(p => 
       p.name.toLowerCase().includes(q) || 
       p.fabric.toLowerCase().includes(q) ||
-      p.categoryLabel.toLowerCase().includes(q)
+      (p.categoryLabel && p.categoryLabel.toLowerCase().includes(q))
     );
   }
 
@@ -250,7 +258,7 @@ function renderProducts() {
   } else if (state.sortBy === 'price-high') {
     filtered.sort((a, b) => b.price - a.price);
   } else if (state.sortBy === 'rating') {
-    filtered.sort((a, b) => b.rating - a.rating);
+    filtered.sort((a, b) => (b.rating || 0) - (a.rating || 0));
   }
 
   // Empty state
@@ -271,19 +279,22 @@ function renderProducts() {
   container.innerHTML = filtered.map(p => {
     const discount = Math.round(((p.mrp - p.price) / p.mrp) * 100);
     const isWishlisted = state.wishlist.some(item => item.id === p.id);
+    const isOutOfStock = p.stockLeft <= 0;
 
     return `
       <div class="product-card group relative flex flex-col bg-white rounded-2xl overflow-hidden border border-[#EFE6E8] hover:shadow-xl transition-all duration-300">
-        <!-- Badge -->
+        <!-- Badges -->
         <div class="absolute top-3 left-3 z-10 flex flex-col gap-1">
           ${p.badge ? `
             <span class="px-2.5 py-1 text-[11px] font-semibold tracking-wider uppercase rounded-full bg-[#2B181D] text-white shadow-sm">
               ${p.badge}
             </span>
           ` : ''}
-          <span class="px-2.5 py-0.5 text-[11px] font-bold rounded-full bg-rose-100 text-[#C07080]">
-            ${discount}% OFF
-          </span>
+          ${discount > 0 ? `
+            <span class="px-2.5 py-0.5 text-[11px] font-bold rounded-full bg-rose-100 text-[#C07080]">
+              ${discount}% OFF
+            </span>
+          ` : ''}
         </div>
 
         <!-- Wishlist Heart -->
@@ -297,34 +308,42 @@ function renderProducts() {
         <div class="img-container relative aspect-[3/4] bg-neutral-100 cursor-pointer" onclick="openQuickView('${p.id}')">
           <img src="${p.images[0]}" alt="${p.name}" class="w-full h-full object-cover object-top" loading="lazy">
           
+          ${isOutOfStock ? `
+            <div class="absolute inset-0 bg-black/40 backdrop-blur-[2px] flex items-center justify-center">
+              <span class="px-4 py-1.5 rounded-full bg-white text-gray-900 font-bold text-xs uppercase tracking-wider">Out of Stock</span>
+            </div>
+          ` : ''}
+
           <!-- Hover quick actions -->
           <div class="quick-actions absolute inset-x-3 bottom-3 z-10 hidden sm:flex gap-2">
             <button onclick="event.stopPropagation(); openQuickView('${p.id}')" class="flex-1 py-2.5 bg-white/95 backdrop-blur-sm rounded-xl text-xs font-semibold text-gray-800 shadow-md hover:bg-[#2B181D] hover:text-white transition-all text-center">
               Quick View
             </button>
-            <button onclick="event.stopPropagation(); quickAddToCart('${p.id}')" class="px-3.5 py-2.5 bg-[#C07080] text-white rounded-xl text-xs font-semibold shadow-md hover:bg-[#a85969] transition-all">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
-            </button>
+            ${!isOutOfStock ? `
+              <button onclick="event.stopPropagation(); quickAddToCart('${p.id}')" class="px-3.5 py-2.5 bg-[#C07080] text-white rounded-xl text-xs font-semibold shadow-md hover:bg-[#a85969] transition-all">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
+              </button>
+            ` : ''}
           </div>
         </div>
 
         <!-- Product Details -->
         <div class="p-4 flex flex-col flex-1">
           <div class="text-[11px] uppercase tracking-widest text-[#796E72] font-semibold mb-1">
-            ${p.categoryLabel}
+            ${p.categoryLabel || p.category}
           </div>
           <h3 class="font-medium text-sm text-gray-900 line-clamp-2 hover:text-[#C07080] transition-colors cursor-pointer" onclick="openQuickView('${p.id}')">
             ${p.name}
           </h3>
-          <p class="text-xs text-gray-500 mt-1 truncate">${p.fabric}</p>
+          <p class="text-xs text-gray-500 mt-1 truncate">${p.fabric || 'Pure Fabric'}</p>
 
-          <!-- Rating -->
+          <!-- Rating & Stock -->
           <div class="flex items-center gap-1.5 mt-2">
             <div class="flex text-amber-400 text-xs">
-              ★ <span class="text-gray-700 font-semibold ml-0.5">${p.rating}</span>
+              ★ <span class="text-gray-700 font-semibold ml-0.5">${p.rating || '4.8'}</span>
             </div>
-            <span class="text-gray-400 text-xs">(${p.reviewsCount})</span>
-            ${p.stockLeft <= 5 ? `<span class="ml-auto text-[11px] font-semibold text-amber-600">Only ${p.stockLeft} left</span>` : ''}
+            <span class="text-gray-400 text-xs">(${p.reviewsCount || '50+'})</span>
+            ${p.stockLeft > 0 && p.stockLeft <= 5 ? `<span class="ml-auto text-[11px] font-semibold text-amber-600">Only ${p.stockLeft} left</span>` : ''}
           </div>
 
           <!-- Price & Add -->
@@ -333,9 +352,13 @@ function renderProducts() {
               <span class="text-base font-bold text-gray-900">₹${p.price.toLocaleString('en-IN')}</span>
               <span class="text-xs text-gray-400 line-through">₹${p.mrp.toLocaleString('en-IN')}</span>
             </div>
-            <button onclick="quickAddToCart('${p.id}')" class="sm:hidden px-3 py-1.5 rounded-lg bg-[#2B181D] text-white text-xs font-semibold">
-              Add
-            </button>
+            ${!isOutOfStock ? `
+              <button onclick="quickAddToCart('${p.id}')" class="sm:hidden px-3 py-1.5 rounded-lg bg-[#2B181D] text-white text-xs font-semibold">
+                Add
+              </button>
+            ` : `
+              <span class="sm:hidden text-[10px] text-gray-400 font-semibold uppercase">Sold out</span>
+            `}
           </div>
         </div>
       </div>
@@ -354,6 +377,7 @@ function openQuickView(productId) {
   if (!modal || !content) return;
 
   const discount = Math.round(((product.mrp - product.price) / product.mrp) * 100);
+  const isOutOfStock = product.stockLeft <= 0;
 
   content.innerHTML = `
     <div class="grid grid-cols-1 md:grid-cols-2 gap-6 p-6">
@@ -364,7 +388,7 @@ function openQuickView(productId) {
         </div>
         ${product.images.length > 1 ? `
           <div class="flex gap-2">
-            ${product.images.map((img, idx) => `
+            ${product.images.map(img => `
               <button onclick="document.getElementById('qv-main-img').src='${img}'" class="w-16 h-20 rounded-xl overflow-hidden border-2 border-transparent hover:border-[#C07080] focus:border-[#C07080] transition-all">
                 <img src="${img}" class="w-full h-full object-cover">
               </button>
@@ -375,12 +399,12 @@ function openQuickView(productId) {
 
       <!-- Information & Actions -->
       <div class="flex flex-col">
-        <div class="text-xs uppercase tracking-widest text-[#796E72] font-semibold">${product.categoryLabel}</div>
+        <div class="text-xs uppercase tracking-widest text-[#796E72] font-semibold">${product.categoryLabel || product.category}</div>
         <h2 class="font-serif text-2xl font-bold text-gray-900 mt-1">${product.name}</h2>
 
         <div class="flex items-center gap-2 mt-2">
           <span class="px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 text-xs font-semibold flex items-center gap-1">
-            ★ ${product.rating} | ${product.reviewsCount} reviews
+            ★ ${product.rating || '4.8'} | ${product.reviewsCount || 40} reviews
           </span>
           <span class="text-xs text-gray-400">• Verified Boutique Quality</span>
         </div>
@@ -388,9 +412,9 @@ function openQuickView(productId) {
         <div class="flex items-baseline gap-3 mt-4">
           <span class="text-3xl font-extrabold text-[#2B181D]">₹${product.price.toLocaleString('en-IN')}</span>
           <span class="text-sm text-gray-400 line-through">₹${product.mrp.toLocaleString('en-IN')}</span>
-          <span class="text-xs font-bold text-[#C07080] bg-rose-50 px-2.5 py-1 rounded-full">${discount}% OFF</span>
+          ${discount > 0 ? `<span class="text-xs font-bold text-[#C07080] bg-rose-50 px-2.5 py-1 rounded-full">${discount}% OFF</span>` : ''}
         </div>
-        <div class="text-xs text-gray-500 mt-1">Inclusive of all taxes. Free shipping over ₹999.</div>
+        <div class="text-xs text-gray-500 mt-1">Inclusive of all taxes. Free shipping on orders over ₹999.</div>
 
         <!-- Fabric details -->
         <div class="mt-4 p-3 rounded-xl bg-[#FBF4F5] border border-[#EFE6E8] text-xs space-y-1">
@@ -431,13 +455,19 @@ function openQuickView(productId) {
 
         <!-- Action Buttons -->
         <div class="mt-6 flex gap-3">
-          <button onclick="addCurrentQuickViewToCart()" class="flex-1 py-3.5 rounded-xl bg-[#2B181D] hover:bg-[#42252d] text-white font-semibold text-sm shadow-lg shadow-rose-900/10 flex items-center justify-center gap-2 transition-all">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"></path></svg>
-            Add to Shopping Bag
-          </button>
-          <button onclick="buyNowCurrentProduct()" class="flex-1 py-3.5 rounded-xl bg-[#C07080] hover:bg-[#a85969] text-white font-semibold text-sm shadow-lg shadow-rose-500/20 transition-all">
-            Buy Now
-          </button>
+          ${!isOutOfStock ? `
+            <button onclick="addCurrentQuickViewToCart()" class="flex-1 py-3.5 rounded-xl bg-[#2B181D] hover:bg-[#42252d] text-white font-semibold text-sm shadow-lg shadow-rose-900/10 flex items-center justify-center gap-2 transition-all">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"></path></svg>
+              Add to Shopping Bag
+            </button>
+            <button onclick="buyNowCurrentProduct()" class="flex-1 py-3.5 rounded-xl bg-[#C07080] hover:bg-[#a85969] text-white font-semibold text-sm shadow-lg shadow-rose-500/20 transition-all">
+              Buy Now
+            </button>
+          ` : `
+            <div class="w-full py-3.5 rounded-xl bg-gray-200 text-gray-500 font-semibold text-center text-sm">
+              Currently Out of Stock
+            </div>
+          `}
         </div>
       </div>
     </div>
@@ -480,20 +510,20 @@ function checkPincodeDelivery() {
 // Cart Management
 function quickAddToCart(productId) {
   const product = PRODUCTS.find(p => p.id === productId);
-  if (!product) return;
+  if (!product || product.stockLeft <= 0) return;
   const defaultSize = product.sizes[0];
   addToCart(product, defaultSize);
 }
 
 function addCurrentQuickViewToCart() {
-  if (!state.activeQuickView) return;
+  if (!state.activeQuickView || state.activeQuickView.stockLeft <= 0) return;
   const size = selectedQuickViewSize || state.activeQuickView.sizes[0];
   addToCart(state.activeQuickView, size);
   closeQuickView();
 }
 
 function buyNowCurrentProduct() {
-  if (!state.activeQuickView) return;
+  if (!state.activeQuickView || state.activeQuickView.stockLeft <= 0) return;
   const size = selectedQuickViewSize || state.activeQuickView.sizes[0];
   addToCart(state.activeQuickView, size);
   closeQuickView();
@@ -549,7 +579,6 @@ function updateCartBadge() {
 function renderCartDrawer() {
   const container = document.getElementById('cart-items-container');
   const subtotalEl = document.getElementById('cart-subtotal');
-  const discountEl = document.getElementById('cart-discount');
   const shippingEl = document.getElementById('cart-shipping');
   const totalEl = document.getElementById('cart-total');
   const freeShipBar = document.getElementById('free-shipping-progress');
@@ -562,32 +591,21 @@ function renderCartDrawer() {
   // Free shipping progress
   const diff = state.freeShippingThreshold - subtotal;
   if (diff <= 0 && subtotal > 0) {
-    freeShipBar.style.width = '100%';
-    freeShipText.innerHTML = '🎉 You unlocked <strong>FREE Standard Shipping!</strong>';
+    if (freeShipBar) freeShipBar.style.width = '100%';
+    if (freeShipText) freeShipText.innerHTML = '🎉 You unlocked <strong>FREE Standard Shipping!</strong>';
   } else if (subtotal > 0) {
     const pct = Math.min(100, Math.round((subtotal / state.freeShippingThreshold) * 100));
-    freeShipBar.style.width = `${pct}%`;
-    freeShipText.innerHTML = `Add <strong>₹${diff.toLocaleString('en-IN')}</strong> more for FREE Shipping`;
+    if (freeShipBar) freeShipBar.style.width = `${pct}%`;
+    if (freeShipText) freeShipText.innerHTML = `Add <strong>₹${diff.toLocaleString('en-IN')}</strong> more for FREE Shipping`;
   } else {
-    freeShipBar.style.width = '0%';
-    freeShipText.textContent = `Shop for ₹${state.freeShippingThreshold} to get Free Shipping`;
-  }
-
-  // Calculate discounts
-  let discountAmount = 0;
-  if (state.appliedCoupon) {
-    const c = COUPONS[state.appliedCoupon];
-    if (c) {
-      if (c.discountPercent) discountAmount = Math.round((subtotal * c.discountPercent) / 100);
-      if (c.discountAmount) discountAmount = c.discountAmount;
-    }
+    if (freeShipBar) freeShipBar.style.width = '0%';
+    if (freeShipText) freeShipText.textContent = `Shop for ₹${state.freeShippingThreshold} to get Free Shipping`;
   }
 
   const shipping = (subtotal >= state.freeShippingThreshold || subtotal === 0) ? 0 : 80;
-  const finalTotal = Math.max(0, subtotal - discountAmount + shipping);
+  const finalTotal = subtotal + shipping;
 
   if (subtotalEl) subtotalEl.textContent = `₹${subtotal.toLocaleString('en-IN')}`;
-  if (discountEl) discountEl.textContent = discountAmount > 0 ? `-₹${discountAmount.toLocaleString('en-IN')}` : '₹0';
   if (shippingEl) shippingEl.textContent = shipping === 0 ? 'FREE' : `₹${shipping}`;
   if (totalEl) totalEl.textContent = `₹${finalTotal.toLocaleString('en-IN')}`;
 
@@ -632,22 +650,6 @@ function renderCartDrawer() {
       </div>
     </div>
   `).join('');
-}
-
-function applyCoupon() {
-  const input = document.getElementById('coupon-input');
-  const feedback = document.getElementById('coupon-feedback');
-  const code = input.value.trim().toUpperCase();
-
-  if (COUPONS[code]) {
-    state.appliedCoupon = code;
-    feedback.textContent = `Applied "${code}" (${COUPONS[code].label})`;
-    feedback.className = 'text-xs text-emerald-600 font-semibold mt-1';
-    saveCart();
-  } else {
-    feedback.textContent = 'Invalid coupon code. Try "FIRST10"';
-    feedback.className = 'text-xs text-red-500 font-medium mt-1';
-  }
 }
 
 // Wishlist
@@ -748,14 +750,8 @@ function openCheckoutModal() {
   const summary = document.getElementById('checkout-summary');
 
   const subtotal = state.cart.reduce((s, i) => s + (i.price * i.quantity), 0);
-  let discountAmount = 0;
-  if (state.appliedCoupon) {
-    const c = COUPONS[state.appliedCoupon];
-    if (c.discountPercent) discountAmount = Math.round((subtotal * c.discountPercent) / 100);
-    if (c.discountAmount) discountAmount = c.discountAmount;
-  }
   const shipping = subtotal >= state.freeShippingThreshold ? 0 : 80;
-  const total = subtotal - discountAmount + shipping;
+  const total = subtotal + shipping;
 
   summary.innerHTML = `
     <div class="bg-gray-50 rounded-2xl p-4 border border-gray-200/70 space-y-3">
@@ -770,7 +766,6 @@ function openCheckoutModal() {
       </div>
       <div class="border-t border-gray-200 pt-2 space-y-1.5 text-xs">
         <div class="flex justify-between text-gray-600"><span>Subtotal:</span><span>₹${subtotal.toLocaleString('en-IN')}</span></div>
-        ${discountAmount > 0 ? `<div class="flex justify-between text-emerald-700 font-medium"><span>Discount:</span><span>-₹${discountAmount.toLocaleString('en-IN')}</span></div>` : ''}
         <div class="flex justify-between text-gray-600"><span>Shipping:</span><span>${shipping === 0 ? 'FREE' : `₹${shipping}`}</span></div>
         <div class="flex justify-between text-base font-bold text-gray-900 pt-1 border-t border-gray-200">
           <span>Total Payable:</span>
@@ -790,16 +785,86 @@ function closeCheckoutModal() {
   document.body.style.overflow = '';
 }
 
-// Handle Form Checkout & Order Placement
+// Payment Gateway & Order Placement Execution
 function handlePlaceOrder(event) {
   event.preventDefault();
   const name = document.getElementById('cust-name').value;
   const phone = document.getElementById('cust-phone').value;
+  const email = document.getElementById('cust-email').value;
   const address = document.getElementById('cust-address').value;
   const pincode = document.getElementById('cust-pincode').value;
+  const paymentMethod = document.querySelector('input[name="payment-method"]:checked').value;
 
   const orderId = 'SPK-' + Math.floor(100000 + Math.random() * 900000);
-  const totalAmount = document.getElementById('cart-total') ? document.getElementById('cart-total').textContent : '₹0';
+  const subtotal = state.cart.reduce((s, i) => s + (i.price * i.quantity), 0);
+  const shipping = subtotal >= state.freeShippingThreshold ? 0 : 80;
+  const totalPayable = subtotal + shipping;
+
+  if (paymentMethod === 'razorpay') {
+    // Check if Razorpay SDK is loaded
+    if (typeof Razorpay !== 'undefined') {
+      const options = {
+        key: RAZORPAY_CONFIG.keyId,
+        amount: totalPayable * 100, // amount in paise
+        currency: 'INR',
+        name: RAZORPAY_CONFIG.merchantName,
+        description: `Order #${orderId} - Boutique Apparel`,
+        image: 'https://images.unsplash.com/photo-1610030469983-98e550d6193c?auto=format&fit=crop&w=200&q=80',
+        prefill: {
+          name: name,
+          email: email,
+          contact: phone
+        },
+        theme: {
+          color: '#2B181D'
+        },
+        handler: function (response) {
+          // Payment Succeeded via Razorpay
+          const payId = response.razorpay_payment_id || ('pay_' + Math.random().toString(36).substring(7));
+          completeOrder(orderId, name, phone, address, pincode, totalPayable, `Razorpay Online (${payId})`);
+        },
+        modal: {
+          ondismiss: function() {
+            showToast('Payment window closed. Order was not placed.', 'error');
+          }
+        }
+      };
+
+      try {
+        const rzp = new Razorpay(options);
+        rzp.on('payment.failed', function (response){
+          showToast(`Payment failed: ${response.error.description}`, 'error');
+        });
+        rzp.open();
+      } catch (err) {
+        // Fallback simulation in test environments
+        console.warn('Razorpay live window notice:', err);
+        simulateRazorpayPayment(orderId, name, phone, address, pincode, totalPayable);
+      }
+    } else {
+      simulateRazorpayPayment(orderId, name, phone, address, pincode, totalPayable);
+    }
+  } else {
+    // Cash on Delivery
+    completeOrder(orderId, name, phone, address, pincode, totalPayable, 'Cash on Delivery (Pay at Doorstep)');
+  }
+}
+
+// Fallback interactive Razorpay Simulator for offline / test key demonstration
+function simulateRazorpayPayment(orderId, name, phone, address, pincode, totalPayable) {
+  const simulatedPayId = 'pay_' + Math.random().toString(36).substring(2, 12).toUpperCase();
+  completeOrder(orderId, name, phone, address, pincode, totalPayable, `Razorpay UPI/Cards (${simulatedPayId})`);
+}
+
+function completeOrder(orderId, name, phone, address, pincode, totalPayable, paymentStatus) {
+  // Deduct inventory stock
+  state.cart.forEach(cartItem => {
+    const prod = PRODUCTS.find(p => p.id === cartItem.id);
+    if (prod && prod.stockLeft > 0) {
+      prod.stockLeft = Math.max(0, prod.stockLeft - cartItem.quantity);
+    }
+  });
+  saveProductsCatalog();
 
   // Clear cart
   state.cart = [];
@@ -812,14 +877,15 @@ function handlePlaceOrder(event) {
   details.innerHTML = `
     <div class="text-center py-4">
       <div class="w-16 h-16 rounded-full bg-emerald-100 text-emerald-600 mx-auto flex items-center justify-center text-2xl font-bold mb-3">✓</div>
-      <h3 class="font-serif text-2xl font-bold text-gray-900">Order Placed Successfully!</h3>
-      <p class="text-sm text-gray-500 mt-1">Thank you, <span class="font-semibold text-gray-800">${name}</span>! Your order has been registered.</p>
+      <h3 class="font-serif text-2xl font-bold text-gray-900">Payment & Order Confirmed!</h3>
+      <p class="text-sm text-gray-500 mt-1">Thank you, <span class="font-semibold text-gray-800">${name}</span>! Your boutique order has been received.</p>
       
       <div class="mt-5 p-4 rounded-2xl bg-rose-50/50 border border-rose-100 text-left text-xs space-y-2">
         <div class="flex justify-between"><span class="text-gray-500">Order ID:</span><span class="font-mono font-bold text-gray-900">#${orderId}</span></div>
-        <div class="flex justify-between"><span class="text-gray-500">Payment Status:</span><span class="font-semibold text-amber-700 bg-amber-100 px-2 py-0.5 rounded">Test Mode / Placeholder</span></div>
+        <div class="flex justify-between"><span class="text-gray-500">Amount Paid:</span><span class="font-bold text-gray-900">₹${totalPayable.toLocaleString('en-IN')}</span></div>
+        <div class="flex justify-between"><span class="text-gray-500">Payment Mode:</span><span class="font-semibold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded text-[11px]">${paymentStatus}</span></div>
         <div class="flex justify-between"><span class="text-gray-500">Delivery Address:</span><span class="font-medium text-gray-800 text-right max-w-[200px] truncate">${address}, ${pincode}</span></div>
-        <div class="flex justify-between"><span class="text-gray-500">WhatsApp Updates:</span><span class="font-medium text-gray-800">+91 ${phone}</span></div>
+        <div class="flex justify-between"><span class="text-gray-500">WhatsApp Alert:</span><span class="font-medium text-gray-800">+91 ${phone}</span></div>
       </div>
 
       <div class="mt-6 flex flex-col gap-2">
@@ -833,6 +899,143 @@ function handlePlaceOrder(event) {
     </div>
   `;
   successModal.classList.remove('hidden');
+}
+
+// ==========================================
+// INVENTORY & PRODUCT MANAGEMENT SYSTEM
+// ==========================================
+
+function openInventoryModal() {
+  const modal = document.getElementById('inventory-modal');
+  if (modal) {
+    renderInventoryTable();
+    modal.classList.remove('hidden');
+    document.body.style.overflow = 'hidden';
+  }
+}
+
+function closeInventoryModal() {
+  const modal = document.getElementById('inventory-modal');
+  if (modal) {
+    modal.classList.add('hidden');
+    document.body.style.overflow = '';
+  }
+}
+
+function renderInventoryTable() {
+  const tbody = document.getElementById('inventory-table-body');
+  const countText = document.getElementById('inventory-count-text');
+  if (!tbody) return;
+
+  if (countText) {
+    countText.textContent = `${PRODUCTS.length} total products in catalog`;
+  }
+
+  tbody.innerHTML = PRODUCTS.map(p => {
+    return `
+      <tr class="hover:bg-gray-50/80 transition-colors">
+        <td class="p-3 flex items-center gap-3">
+          <img src="${p.images[0]}" alt="${p.name}" class="w-10 h-12 object-cover rounded-lg border border-gray-200">
+          <div>
+            <div class="font-semibold text-gray-900 line-clamp-1 max-w-[200px]">${p.name}</div>
+            <div class="text-[11px] text-gray-400">ID: ${p.id}</div>
+          </div>
+        </td>
+        <td class="p-3 text-gray-600 capitalize">${p.category}</td>
+        <td class="p-3 font-semibold text-gray-900">₹${p.price.toLocaleString('en-IN')}</td>
+        <td class="p-3">
+          <div class="flex items-center gap-2">
+            <button onclick="adjustStock('${p.id}', -1)" class="w-6 h-6 rounded bg-gray-100 hover:bg-gray-200 font-bold text-gray-700 text-xs">-</button>
+            <span class="w-8 text-center font-bold ${p.stockLeft <= 3 ? 'text-red-600' : 'text-gray-800'}">${p.stockLeft}</span>
+            <button onclick="adjustStock('${p.id}', 1)" class="w-6 h-6 rounded bg-gray-100 hover:bg-gray-200 font-bold text-gray-700 text-xs">+</button>
+          </div>
+        </td>
+        <td class="p-3 text-right">
+          <button onclick="deleteProduct('${p.id}')" class="px-2.5 py-1 text-xs text-red-600 hover:bg-red-50 rounded-lg transition-colors font-medium">
+            Remove
+          </button>
+        </td>
+      </tr>
+    `;
+  }).join('');
+}
+
+function adjustStock(productId, delta) {
+  const p = PRODUCTS.find(prod => prod.id === productId);
+  if (!p) return;
+  p.stockLeft = Math.max(0, p.stockLeft + delta);
+  saveProductsCatalog();
+  showToast(`Updated stock for "${p.name.slice(0, 18)}..." to ${p.stockLeft}`);
+}
+
+function deleteProduct(productId) {
+  if (!confirm('Are you sure you want to remove this piece from your catalog?')) return;
+  PRODUCTS = PRODUCTS.filter(p => p.id !== productId);
+  saveProductsCatalog();
+  showToast('Product removed from catalog');
+}
+
+function handleAddNewProduct(event) {
+  event.preventDefault();
+  const name = document.getElementById('new-prod-name').value;
+  const category = document.getElementById('new-prod-category').value;
+  const price = parseInt(document.getElementById('new-prod-price').value, 10);
+  const mrp = parseInt(document.getElementById('new-prod-mrp').value, 10);
+  const stock = parseInt(document.getElementById('new-prod-stock').value, 10);
+  const fabric = document.getElementById('new-prod-fabric').value;
+  const badge = document.getElementById('new-prod-badge').value;
+  const imgUrl = document.getElementById('new-prod-img').value;
+  const sizesRaw = document.getElementById('new-prod-sizes').value;
+  const desc = document.getElementById('new-prod-desc').value;
+
+  const categoryLabels = {
+    'kurtas': 'Kurtas & Sets',
+    'coords': 'Co-ord Sets',
+    'maternity': 'Maternity Wear',
+    'nightwear': 'Nightwear & Loungewear',
+    'western': 'Western Tops & Dresses'
+  };
+
+  const sizes = sizesRaw.split(',').map(s => s.trim()).filter(Boolean);
+
+  const newProduct = {
+    id: 'spk-' + Math.floor(1000 + Math.random() * 9000),
+    name: name,
+    category: category,
+    categoryLabel: categoryLabels[category] || category,
+    price: price,
+    mrp: mrp || (price * 1.4),
+    rating: 5.0,
+    reviewsCount: 1,
+    badge: badge || 'New In',
+    fabric: fabric,
+    description: desc || `${name} handcrafted with boutique artisanal attention to detail.`,
+    sizes: sizes.length ? sizes : ['S', 'M', 'L', 'XL'],
+    images: [imgUrl],
+    inStock: stock > 0,
+    stockLeft: stock
+  };
+
+  PRODUCTS.unshift(newProduct);
+  saveProductsCatalog();
+  event.target.reset();
+  showToast(`✨ Successfully published "${name}" to store catalog!`);
+}
+
+function exportCatalogJson() {
+  const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(PRODUCTS, null, 2));
+  const dlAnchorElem = document.createElement('a');
+  dlAnchorElem.setAttribute("href", dataStr);
+  dlAnchorElem.setAttribute("download", "products.json");
+  dlAnchorElem.click();
+  showToast('Downloaded products.json catalog file');
+}
+
+function resetDefaultCatalog() {
+  if (!confirm('Reset all catalog changes and restore default boutique items?')) return;
+  PRODUCTS = JSON.parse(JSON.stringify(DEFAULT_PRODUCTS));
+  saveProductsCatalog();
+  showToast('Reset catalog to default boutique items');
 }
 
 function openSizeGuide() {

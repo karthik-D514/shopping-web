@@ -27,20 +27,22 @@
       }
     }
   </script>
+  <!-- Razorpay Checkout SDK -->
+  <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
   <link rel="stylesheet" href="styles.css">
 </head>
 <body class="bg-[#FCFBFA] text-neutral-800 antialiased selection:bg-rose-200">
 
-  <!-- Top Announcement Bar -->
-  <div class="bg-[#2B181D] text-white text-[11px] font-medium tracking-wide py-2 px-4 text-center">
+  <!-- Top Announcement Bar (Clean Boutique Bar, Offer Banner Removed) -->
+  <div class="bg-[#2B181D] text-white text-[11px] font-medium tracking-wide py-2.5 px-4 text-center border-b border-rose-950/40">
     <div class="container mx-auto flex items-center justify-between">
-      <div class="hidden md:flex items-center gap-4 text-rose-200/80">
+      <div class="hidden md:flex items-center gap-3 text-rose-200/80">
         <span>✨ Handcrafted Jaipuri Ethnic Wear</span>
         <span>•</span>
-        <span>Cash On Delivery Available</span>
+        <span>Pure Breathable Fabrics</span>
       </div>
-      <div class="mx-auto md:mx-0 font-semibold tracking-wider flex items-center gap-2">
-        <span>🌸 USE CODE <strong class="text-rose-300">FIRST10</strong> FOR 10% OFF | FREE SHIPPING OVER ₹999</span>
+      <div class="mx-auto md:mx-0 font-medium tracking-wider flex items-center gap-2 text-rose-100">
+        <span>PAN-INDIA FREE DELIVERY ON ORDERS OVER ₹999 • CASH ON DELIVERY AVAILABLE</span>
       </div>
       <div class="hidden md:flex items-center gap-4 text-rose-200/80">
         <a href="https://wa.me/919999999999" target="_blank" class="hover:text-white transition-colors flex items-center gap-1">
@@ -74,7 +76,7 @@
 
         <!-- Desktop Navigation Links -->
         <nav class="hidden md:flex items-center gap-7 text-xs font-semibold uppercase tracking-wider text-gray-700">
-          <a href="#" onclick="filterCategory('all', null)" class="hover:text-[#C07080] transition-colors">New In</a>
+          <a href="#" onclick="filterCategory('all', null)" class="hover:text-[#C07080] transition-colors">All Styles</a>
           <a href="#catalog" onclick="filterCategory('kurtas', null)" class="hover:text-[#C07080] transition-colors">Kurtas & Sets</a>
           <a href="#catalog" onclick="filterCategory('coords', null)" class="hover:text-[#C07080] transition-colors">Co-ord Sets</a>
           <a href="#catalog" onclick="filterCategory('maternity', null)" class="hover:text-[#C07080] transition-colors">Maternity Wear</a>
@@ -82,7 +84,7 @@
           <a href="#catalog" onclick="filterCategory('western', null)" class="hover:text-[#C07080] transition-colors">Dresses</a>
         </nav>
 
-        <!-- Action Icons (Search, Wishlist, Bag) -->
+        <!-- Action Icons (Search, Inventory Admin, Wishlist, Bag) -->
         <div class="flex items-center gap-3">
           
           <!-- Search toggle -->
@@ -90,6 +92,12 @@
             <input type="text" id="search-input" oninput="handleSearch(event)" placeholder="Search kurtas, co-ords..." class="w-44 lg:w-56 pl-8 pr-3 py-2 text-xs rounded-full bg-neutral-100 border border-transparent focus:bg-white focus:border-[#C07080] focus:outline-none transition-all">
             <svg class="w-4 h-4 text-gray-400 absolute left-2.5 top-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
           </div>
+
+          <!-- Inventory & Catalog Management Button -->
+          <button onclick="openInventoryModal()" class="px-3 py-1.5 rounded-full bg-neutral-100 hover:bg-neutral-200 text-[#2B181D] text-xs font-semibold flex items-center gap-1.5 transition-colors" title="Manage Inventory & Add Products">
+            <svg class="w-3.5 h-3.5 text-[#C07080]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path></svg>
+            <span class="hidden lg:inline">Manage Catalog</span>
+          </button>
 
           <!-- Wishlist Trigger -->
           <button onclick="openWishlistDrawer()" class="relative p-2.5 rounded-full hover:bg-rose-50 text-gray-700 transition-colors" title="Wishlist">
@@ -121,18 +129,19 @@
         <button onclick="filterCategory('nightwear', null); document.getElementById('mobile-nav').classList.add('hidden')" class="p-2.5 rounded-lg bg-gray-50 text-left">Nightwear</button>
         <button onclick="filterCategory('western', null); document.getElementById('mobile-nav').classList.add('hidden')" class="p-2.5 rounded-lg bg-gray-50 text-left">Western & Tops</button>
       </div>
+      <button onclick="openInventoryModal(); document.getElementById('mobile-nav').classList.add('hidden')" class="w-full mt-2 py-2.5 rounded-xl bg-[#2B181D] text-white text-xs font-semibold flex items-center justify-center gap-2">
+        <svg class="w-4 h-4 text-rose-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path></svg>
+        Manage Inventory & Add Items
+      </button>
     </div>
   </header>
 
-  <!-- Hero Section with Boutique Lifestyle Banner -->
+  <!-- Hero Section (Clean Boutique Presentation) -->
   <section class="relative bg-gradient-to-r from-[#2B181D] via-[#43232C] to-[#2B181D] text-white overflow-hidden py-16 sm:py-24">
     <div class="absolute inset-0 opacity-20 bg-[radial-gradient(#C07080_1px,transparent_1px)] [background-size:16px_16px]"></div>
     
     <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row items-center justify-between gap-10">
       <div class="max-w-xl text-center md:text-left">
-        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-rose-500/20 border border-rose-300/30 text-rose-200 text-xs font-semibold tracking-wider uppercase mb-4">
-          🌸 Festive & Everyday Edit '26
-        </div>
         <h1 class="font-serif text-4xl sm:text-5xl lg:text-6xl font-normal tracking-tight leading-tight">
           Effortless Grace in <span class="italic font-normal text-rose-300">Pure Cotton</span>
         </h1>
@@ -257,7 +266,7 @@
             <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4"></path></svg>
           </div>
           <h4 class="font-semibold text-sm text-[#2B181D]">Free Shipping</h4>
-          <p class="text-xs text-gray-500 mt-0.5">On all prepaid orders above ₹999</p>
+          <p class="text-xs text-gray-500 mt-0.5">On all orders above ₹999</p>
         </div>
 
         <div class="flex flex-col items-center">
@@ -358,23 +367,13 @@
         <!-- Rendered by app.js -->
       </div>
 
-      <!-- Coupon Code Box -->
-      <div class="px-5 py-3 border-t border-[#EFE6E8] bg-gray-50/70">
-        <div class="flex gap-2">
-          <input type="text" id="coupon-input" placeholder="Coupon Code (e.g. FIRST10)" class="flex-1 px-3 py-2 text-xs rounded-xl border border-gray-200 uppercase focus:outline-none focus:border-[#C07080]">
-          <button onclick="applyCoupon()" class="px-4 py-2 text-xs font-semibold rounded-xl bg-[#2B181D] text-white hover:bg-black">Apply</button>
-        </div>
-        <div id="coupon-feedback"></div>
-      </div>
-
       <!-- Drawer Footer Totals & Checkout -->
       <div class="p-5 border-t border-[#EFE6E8] bg-white space-y-2 text-xs">
         <div class="flex justify-between text-gray-600"><span>Subtotal:</span><span id="cart-subtotal" class="font-medium text-gray-900">₹0</span></div>
-        <div class="flex justify-between text-gray-600"><span>Coupon Discount:</span><span id="cart-discount" class="font-medium text-emerald-700">₹0</span></div>
         <div class="flex justify-between text-gray-600"><span>Shipping:</span><span id="cart-shipping" class="font-medium text-gray-900">FREE</span></div>
         
         <div class="flex justify-between text-base font-bold text-[#2B181D] pt-2 border-t border-gray-100">
-          <span>Estimated Total:</span>
+          <span>Total Payable:</span>
           <span id="cart-total">₹0</span>
         </div>
 
@@ -399,7 +398,7 @@
     </div>
   </div>
 
-  <!-- Checkout Modal (Customer Info + Blank Payment Placeholder) -->
+  <!-- Checkout Modal with Live Payment Gateway Integration -->
   <div id="checkout-modal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4">
     <div class="fixed inset-0 bg-black/60 backdrop-blur-sm" onclick="closeCheckoutModal()"></div>
     <div class="relative bg-white rounded-3xl max-w-2xl w-full max-h-[92vh] overflow-y-auto p-6 sm:p-8 shadow-2xl z-10">
@@ -407,9 +406,11 @@
       
       <div class="flex items-center gap-2 mb-1">
         <span class="font-serif text-2xl font-bold text-[#2B181D]">Checkout</span>
-        <span class="text-xs bg-rose-100 text-rose-800 px-2 py-0.5 rounded font-semibold">Test / Prototype Mode</span>
+        <span class="text-xs bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded font-semibold flex items-center gap-1">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-600"></span> Razorpay & COD Enabled
+        </span>
       </div>
-      <p class="text-xs text-gray-500 mb-6">Complete customer and delivery details below to simulate order placement</p>
+      <p class="text-xs text-gray-500 mb-6">Enter delivery details and select your preferred payment mode</p>
 
       <div id="checkout-summary" class="mb-6"></div>
 
@@ -422,12 +423,12 @@
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label class="block text-xs font-semibold text-gray-700 mb-1">Mobile Number (for WhatsApp Updates) *</label>
+            <label class="block text-xs font-semibold text-gray-700 mb-1">Mobile Number (for WhatsApp Updates & Razorpay) *</label>
             <input type="tel" id="cust-phone" required pattern="[0-9]{10}" placeholder="10-digit mobile number" class="w-full px-3.5 py-2.5 text-xs rounded-xl border border-gray-200 focus:outline-none focus:border-[#C07080]">
           </div>
           <div>
-            <label class="block text-xs font-semibold text-gray-700 mb-1">Email Address</label>
-            <input type="email" id="cust-email" placeholder="ananya@example.com" class="w-full px-3.5 py-2.5 text-xs rounded-xl border border-gray-200 focus:outline-none focus:border-[#C07080]">
+            <label class="block text-xs font-semibold text-gray-700 mb-1">Email Address (for Receipt) *</label>
+            <input type="email" id="cust-email" required placeholder="ananya@example.com" class="w-full px-3.5 py-2.5 text-xs rounded-xl border border-gray-200 focus:outline-none focus:border-[#C07080]">
           </div>
         </div>
 
@@ -447,34 +448,175 @@
           </div>
         </div>
 
-        <!-- Payment Gateway Placeholder (Blank per user instruction) -->
+        <!-- Payment Gateway Options (Razorpay + Cash on Delivery) -->
         <div class="pt-4 border-t border-gray-200">
-          <label class="block text-xs font-bold text-gray-800 uppercase tracking-wider mb-2">Payment Method</label>
+          <label class="block text-xs font-bold text-gray-800 uppercase tracking-wider mb-2.5">Select Payment Method</label>
           
-          <div class="p-4 rounded-2xl bg-amber-50/60 border-2 border-dashed border-amber-300 text-amber-900 text-xs space-y-2">
-            <div class="flex items-center gap-2 font-semibold">
-              <span class="w-2.5 h-2.5 rounded-full bg-amber-500 animate-ping"></span>
-              <span>Payment Gateway Slot (Blank for Now)</span>
-            </div>
-            <p class="text-amber-800 leading-relaxed">
-              As configured, the live payment gateway is kept blank in this prototype. You can easily connect <strong>Razorpay</strong>, <strong>Cashfree</strong>, <strong>PhonePe</strong>, or <strong>Stripe</strong> whenever ready.
-            </p>
-            <div class="flex items-center gap-2 pt-1 text-[11px] text-amber-700">
-              <span class="px-2 py-0.5 rounded bg-amber-200/60 font-mono">UPI / GPay</span>
-              <span class="px-2 py-0.5 rounded bg-amber-200/60 font-mono">Credit/Debit Cards</span>
-              <span class="px-2 py-0.5 rounded bg-amber-200/60 font-mono">Cash on Delivery</span>
-            </div>
+          <div class="space-y-3">
+            <!-- Razorpay Option -->
+            <label class="flex items-start gap-3 p-3.5 rounded-2xl border-2 border-emerald-500 bg-emerald-50/30 cursor-pointer transition-all hover:bg-emerald-50/50">
+              <input type="radio" name="payment-method" value="razorpay" checked class="mt-1 text-emerald-600 focus:ring-emerald-500">
+              <div class="flex-1">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-bold text-gray-900 flex items-center gap-1.5">
+                    Online Payment (Razorpay)
+                    <span class="text-[10px] bg-emerald-600 text-white px-2 py-0.2 rounded-full font-semibold">Recommended</span>
+                  </span>
+                  <div class="flex items-center gap-1 text-[11px] font-mono font-semibold text-emerald-800">
+                    <span>UPI</span> • <span>Cards</span> • <span>NetBanking</span>
+                  </div>
+                </div>
+                <p class="text-[11px] text-gray-500 mt-1">Instant confirmation with Google Pay, PhonePe, Paytm, Credit/Debit cards & all banks.</p>
+              </div>
+            </label>
+
+            <!-- Cash on Delivery Option -->
+            <label class="flex items-start gap-3 p-3.5 rounded-2xl border border-gray-200 bg-gray-50/50 cursor-pointer transition-all hover:bg-gray-100/60">
+              <input type="radio" name="payment-method" value="cod" class="mt-1 text-gray-800 focus:ring-gray-800">
+              <div class="flex-1">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-bold text-gray-900">Cash on Delivery (COD)</span>
+                  <span class="text-[11px] text-gray-500 font-medium">Pay upon delivery</span>
+                </div>
+                <p class="text-[11px] text-gray-500 mt-1">Pay with Cash or UPI QR code directly to the courier executive.</p>
+              </div>
+            </label>
           </div>
         </div>
 
         <!-- Submit Button -->
         <div class="pt-4">
-          <button type="submit" class="w-full py-4 rounded-xl bg-[#2B181D] hover:bg-[#43232C] text-white font-semibold text-xs tracking-wider uppercase shadow-xl transition-all">
-            Confirm & Place Order (Test Prototype)
+          <button type="submit" id="pay-submit-btn" class="w-full py-4 rounded-xl bg-[#2B181D] hover:bg-[#43232C] text-white font-semibold text-xs tracking-wider uppercase shadow-xl transition-all flex items-center justify-center gap-2">
+            <span>Pay & Place Order</span>
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
           </button>
         </div>
 
       </form>
+    </div>
+  </div>
+
+  <!-- In-Browser Inventory & Catalog Manager Modal -->
+  <div id="inventory-modal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4">
+    <div class="fixed inset-0 bg-black/60 backdrop-blur-sm" onclick="closeInventoryModal()"></div>
+    <div class="relative bg-white rounded-3xl max-w-4xl w-full max-h-[92vh] overflow-y-auto p-6 sm:p-8 shadow-2xl z-10">
+      <button onclick="closeInventoryModal()" class="absolute top-5 right-5 w-8 h-8 rounded-full bg-gray-100 text-gray-600 flex items-center justify-center">✕</button>
+      
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-5 border-b border-gray-100">
+        <div>
+          <h2 class="font-serif text-2xl font-bold text-[#2B181D] flex items-center gap-2">
+            <span>Inventory & Catalog Manager</span>
+            <span class="text-xs bg-rose-100 text-[#C07080] font-sans px-2.5 py-0.5 rounded-full font-semibold">Live Manager</span>
+          </h2>
+          <p class="text-xs text-gray-500 mt-0.5">Add new dresses, adjust live stock units, or download your catalog JSON</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button onclick="exportCatalogJson()" class="px-3.5 py-2 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-800 text-xs font-semibold flex items-center gap-1.5 transition-colors">
+            <svg class="w-4 h-4 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+            Export products.json
+          </button>
+          <button onclick="resetDefaultCatalog()" class="px-3 py-2 rounded-xl border border-gray-200 hover:bg-red-50 hover:text-red-600 text-gray-500 text-xs font-semibold transition-colors">
+            Reset Defaults
+          </button>
+        </div>
+      </div>
+
+      <!-- Add New Product Form Section -->
+      <div class="mt-6 bg-[#FDF7F8] rounded-2xl p-5 border border-rose-100">
+        <h3 class="text-xs font-bold uppercase tracking-wider text-[#2B181D] mb-3 flex items-center gap-1.5">
+          <span class="w-2 h-2 rounded-full bg-[#C07080]"></span>
+          Add New Item to Catalog
+        </h3>
+
+        <form onsubmit="handleAddNewProduct(event)" class="space-y-3.5 text-xs">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block font-semibold text-gray-700 mb-1">Product Title *</label>
+              <input type="text" id="new-prod-name" required placeholder="e.g. Royal Maroon Silk Anarkali Set" class="w-full px-3 py-2 rounded-xl border border-gray-200 focus:outline-none focus:border-[#C07080]">
+            </div>
+            <div>
+              <label class="block font-semibold text-gray-700 mb-1">Category *</label>
+              <select id="new-prod-category" required class="w-full px-3 py-2 rounded-xl border border-gray-200 focus:outline-none focus:border-[#C07080] bg-white">
+                <option value="kurtas">Kurtas & Sets</option>
+                <option value="coords">Co-ord Sets</option>
+                <option value="maternity">Maternity Wear</option>
+                <option value="nightwear">Nightwear & Loungewear</option>
+                <option value="western">Western Tops & Dresses</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-3 gap-3">
+            <div>
+              <label class="block font-semibold text-gray-700 mb-1">Selling Price (₹) *</label>
+              <input type="number" id="new-prod-price" required min="100" placeholder="1499" class="w-full px-3 py-2 rounded-xl border border-gray-200 focus:outline-none focus:border-[#C07080]">
+            </div>
+            <div>
+              <label class="block font-semibold text-gray-700 mb-1">Original MRP (₹) *</label>
+              <input type="number" id="new-prod-mrp" required min="100" placeholder="2499" class="w-full px-3 py-2 rounded-xl border border-gray-200 focus:outline-none focus:border-[#C07080]">
+            </div>
+            <div>
+              <label class="block font-semibold text-gray-700 mb-1">Stock Units *</label>
+              <input type="number" id="new-prod-stock" required min="1" value="10" class="w-full px-3 py-2 rounded-xl border border-gray-200 focus:outline-none focus:border-[#C07080]">
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block font-semibold text-gray-700 mb-1">Fabric & Craft Description *</label>
+              <input type="text" id="new-prod-fabric" required placeholder="e.g. 100% Chanderi Silk with Mulmul Lining" class="w-full px-3 py-2 rounded-xl border border-gray-200 focus:outline-none focus:border-[#C07080]">
+            </div>
+            <div>
+              <label class="block font-semibold text-gray-700 mb-1">Badge (Optional)</label>
+              <input type="text" id="new-prod-badge" placeholder="e.g. New In, Festive, Bestseller" class="w-full px-3 py-2 rounded-xl border border-gray-200 focus:outline-none focus:border-[#C07080]">
+            </div>
+          </div>
+
+          <div>
+            <label class="block font-semibold text-gray-700 mb-1">Product Photo URL (Unsplash or image link) *</label>
+            <input type="url" id="new-prod-img" required placeholder="https://images.unsplash.com/..." class="w-full px-3 py-2 rounded-xl border border-gray-200 focus:outline-none focus:border-[#C07080]">
+          </div>
+
+          <div>
+            <label class="block font-semibold text-gray-700 mb-1">Sizes Available (comma-separated)</label>
+            <input type="text" id="new-prod-sizes" value="S, M, L, XL, XXL" class="w-full px-3 py-2 rounded-xl border border-gray-200 focus:outline-none focus:border-[#C07080]">
+          </div>
+
+          <div>
+            <label class="block font-semibold text-gray-700 mb-1">Detailed Description</label>
+            <textarea id="new-prod-desc" rows="2" placeholder="Full silhouette, styling notes, and care instructions..." class="w-full px-3 py-2 rounded-xl border border-gray-200 focus:outline-none focus:border-[#C07080]"></textarea>
+          </div>
+
+          <button type="submit" class="w-full py-3 rounded-xl bg-[#2B181D] hover:bg-black text-white font-semibold shadow-md transition-all">
+            + Publish New Product to Store
+          </button>
+        </form>
+      </div>
+
+      <!-- Current Stock & Inventory Table -->
+      <div class="mt-8">
+        <h3 class="text-xs font-bold uppercase tracking-wider text-gray-800 mb-3 flex items-center justify-between">
+          <span>Current Items & Live Stock Levels</span>
+          <span id="inventory-count-text" class="text-gray-500 font-normal"></span>
+        </h3>
+        <div class="border border-gray-200 rounded-2xl overflow-hidden max-h-72 overflow-y-auto">
+          <table class="w-full text-xs text-left">
+            <thead class="bg-gray-50 text-gray-700 border-b border-gray-200 sticky top-0">
+              <tr>
+                <th class="p-3">Item</th>
+                <th class="p-3">Category</th>
+                <th class="p-3">Price</th>
+                <th class="p-3">Stock Units</th>
+                <th class="p-3 text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="inventory-table-body" class="divide-y divide-gray-100">
+              <!-- Populated by app.js -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
     </div>
   </div>
 
@@ -533,14 +675,14 @@
             <li><a href="javascript:void(0)" class="hover:text-white transition-colors">Shipping & Delivery Policy</a></li>
             <li><a href="javascript:void(0)" class="hover:text-white transition-colors">7-Day Return & Exchange</a></li>
             <li><a href="javascript:void(0)" class="hover:text-white transition-colors">Track Your Order</a></li>
-            <li><a href="javascript:void(0)" class="hover:text-white transition-colors">Terms of Service</a></li>
+            <li><a href="javascript:void(0)" onclick="openInventoryModal()" class="text-rose-300 hover:text-white font-semibold transition-colors">⚙️ Store Inventory & Catalog</a></li>
           </ul>
         </div>
 
         <!-- Newsletter & Contact -->
         <div>
           <h4 class="text-xs font-bold uppercase tracking-widest text-rose-300 mb-4">Boutique Club</h4>
-          <p class="text-xs text-rose-200/70 mb-3">Subscribe to receive secret discount codes and first access to new seasonal edits.</p>
+          <p class="text-xs text-rose-200/70 mb-3">Subscribe to receive first access to new seasonal edits and artisanal launches.</p>
           <div class="flex gap-2">
             <input type="email" placeholder="Your email address" class="w-full px-3 py-2 text-xs rounded-xl bg-white/10 text-white placeholder-rose-200/50 border border-white/20 focus:outline-none focus:border-rose-400">
             <button class="px-4 py-2 rounded-xl bg-[#C07080] hover:bg-[#a85969] text-xs font-bold tracking-wider uppercase transition-colors">Join</button>
@@ -552,9 +694,10 @@
       <div class="mt-12 pt-8 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between text-xs text-rose-200/60 gap-4">
         <div>© 2026 Sprinklez Boutique. All rights reserved. Handcrafted with ❤️ in India.</div>
         <div class="flex items-center gap-4">
+          <button onclick="openInventoryModal()" class="hover:text-white underline">Store Admin</button>
           <span>Privacy Policy</span>
           <span>Terms & Conditions</span>
-          <span>Security</span>
+          <span>Razorpay Secured</span>
         </div>
       </div>
     </div>
